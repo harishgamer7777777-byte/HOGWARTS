@@ -43,4 +43,85 @@ let soundOn=false;$("#soundToggle").onclick=()=>{soundOn=!soundOn;$("#soundToggl
 document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"&&document.activeElement.tagName!=="BUTTON"){slideIndex=(slideIndex+1)%slides.length;renderSlide()}if(e.key==="ArrowLeft"&&document.activeElement.tagName!=="BUTTON"){slideIndex=(slideIndex+slides.length-1)%slides.length;renderSlide()}});
 
 // Load the class group photograph from its committed text asset.
-fetch("class-photo.b64").then(r=>{if(!r.ok)throw new Error("photo asset unavailable");return r.text()}).then(b64=>{const img=document.getElementById("classPhoto");if(img)img.src="data:image/jpeg;base64,"+b64.trim()}).catch(()=>{const wrap=document.querySelector(".class-photo-wrap");if(wrap)wrap.classList.add("photo-unavailable")});
+fetch("class-photo.b64").then(r=>{if(!r.ok)throw new Error("photo asset unavailable");return r.text()}).then(b64=>{window.HOGWARTS_GROUP_PHOTO=b64.trim();const img=document.getElementById("classPhoto");if(img)img.src="data:image/jpeg;base64,"+window.HOGWARTS_GROUP_PHOTO}).catch(()=>{const wrap=document.querySelector(".class-photo-wrap");if(wrap)wrap.classList.add("photo-unavailable")});
+
+/* Sorting Hat ceremony, row-ordered portraits, original wizard voice and score */
+const sortingHouses=["Gryffindor","Hufflepuff","Ravenclaw","Slytherin"];
+const portraitRows={
+front:[[170,282],[270,286],[360,281],[450,280],[685,282],[780,281],[880,281],[975,280],[1030,280]],
+middle:[[205,212],[290,212],[378,212],[464,210],[538,208],[615,208],[695,210],[780,210],[855,212],[930,212]],
+top:[[198,130],[276,130],[345,130],[418,130],[498,130],[568,130],[635,130],[716,130],[800,130],[880,130]]
+};
+const portraitOrder=[
+...portraitRows.front.filter((_,i)=>![2,3].includes(i)).map(([x,y])=>[x/1100,y/707]),
+...portraitRows.middle.map(([x,y])=>[x/1100,y/707]),
+...portraitRows.top.filter((_,i)=>![5,8].includes(i)).map(([x,y])=>[x/1100,y/707])
+];
+let musicContext=null,musicNodes=[],musicTimer=null,sortingStarted=false;
+function professorVoice(text){
+ if(!("speechSynthesis"in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=.79;u.pitch=.68;u.volume=1;
+ const voices=speechSynthesis.getVoices();
+ const voice=voices.find(v=>/en-GB/i.test(v.lang)&&/daniel|george|oliver|male|ryan/i.test(v.name))||voices.find(v=>/en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+ if(voice)u.voice=voice;
+ speechSynthesis.speak(u);
+}
+function startAmbientScore(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!musicContext)musicContext=new AC();musicContext.resume();
+  stopAmbientScore();
+  const master=musicContext.createGain();master.gain.value=.045;master.connect(musicContext.destination);
+  const chordSets=[[110,164.81,220],[98,146.83,196],[130.81,196,261.63],[87.31,130.81,174.61]];
+  let step=0;
+  const playChord=()=>{const chord=chordSets[step++%chordSets.length];chord.forEach((f,i)=>{const o=musicContext.createOscillator(),g=musicContext.createGain();o.type=i===0?"triangle":"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,musicContext.currentTime);g.gain.exponentialRampToValueAtTime(i===0?.20:.10,musicContext.currentTime+1.2);g.gain.exponentialRampToValueAtTime(.0001,musicContext.currentTime+5.5);o.connect(g);g.connect(master);o.start();o.stop(musicContext.currentTime+5.6);musicNodes.push(o);});};
+  playChord();musicTimer=setInterval(playChord,4800);window.__hogwartsMusicMaster=master;
+ }catch(e){}
+}
+function stopAmbientScore(){if(musicTimer)clearInterval(musicTimer);musicTimer=null;musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[];if(window.__hogwartsMusicMaster){try{window.__hogwartsMusicMaster.disconnect()}catch(e){}}}
+function makeStudentPortraits(){
+ if(!window.HOGWARTS_GROUP_PHOTO)return;
+ const img=new Image();img.onload=()=>{
+  const rosterNow=window.HOGWARTS_STUDENTS||[];
+  rosterNow.forEach((s,i)=>{
+   const p=portraitOrder[i];if(!p)return;
+   const cx=p[0]*img.naturalWidth,cy=p[1]*img.naturalHeight;
+   const cw=img.naturalWidth*.074,ch=img.naturalHeight*.145;
+   const canvas=document.createElement("canvas");canvas.width=180;canvas.height=180;
+   const ctx=canvas.getContext("2d");
+   ctx.drawImage(img,Math.max(0,cx-cw/2),Math.max(0,cy-ch/2),cw,ch,0,0,180,180);
+   s.photo=canvas.toDataURL("image/jpeg",.86);
+  });
+  const grid=document.querySelector("#studentGallery");
+  if(grid)grid.innerHTML=rosterNow.map(s=>'<article class="student-card"><div class="student-avatar"><img src="'+(s.photo||"")+'" alt="'+s.name+'" loading="lazy"></div><strong>'+s.name+'</strong><small>'+s.house+'</small></article>').join("");
+ };
+ img.src="data:image/jpeg;base64,"+window.HOGWARTS_GROUP_PHOTO;
+}
+function runSorting(){
+ if(sortingStarted)return;sortingStarted=true;
+ const hat=document.querySelector("#sortingHat"),line=document.querySelector("#sortingLine"),start=document.querySelector("#startSorting"),reveal=document.querySelector("#sortClass");
+ if(start)start.classList.add("hidden");if(hat)hat.classList.add("sorting-active");
+ line.textContent="The Hat is listening to the hearts and talents of the class…";
+ professorVoice("Ah, a new year, a new class. Courage, kindness, wisdom and ambition. Let the sorting begin!");
+ setTimeout(()=>{if(line)line.textContent="The four houses are ready. Shall we reveal your classmates?";if(hat)hat.classList.remove("sorting-active");if(reveal)reveal.classList.remove("hidden");},3600);
+}
+function revealSortedClass(){
+ const rosterNow=window.HOGWARTS_STUDENTS||[];
+ const shuffled=[...rosterNow].sort(()=>Math.random()-.5);
+ shuffled.forEach((s,i)=>s.house=sortingHouses[i%4]);
+ makeStudentPortraits();
+ const section=document.querySelector("#students");if(section)section.classList.remove("hidden");
+ const status=document.querySelector("#sortingStatus");if(status)status.textContent="The Sorting Hat has placed every scholar into a house.";
+ professorVoice("The sorting is complete! Welcome to Gryffindor, Hufflepuff, Ravenclaw and Slytherin!");
+ document.querySelector("#studentGallery")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelector("#startSorting")?.addEventListener("click",runSorting);
+document.querySelector("#sortClass")?.addEventListener("click",revealSortedClass);
+document.querySelector("#studentGallery")&&(document.querySelector("#studentGallery").innerHTML="");
+document.querySelector("#students")?.classList.add("hidden");
+document.querySelector("#soundToggle")?.addEventListener("click",()=>{
+ const on=document.querySelector("#soundToggle span")?.textContent==="Sound on";
+ if(on){startAmbientScore();professorVoice("Welcome to Hogwarts. Your Green Economy mission begins now.");}
+ else {stopAmbientScore();if("speechSynthesis"in window)speechSynthesis.cancel();}
+});
