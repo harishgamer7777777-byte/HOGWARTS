@@ -12,3 +12,5 @@ A static classroom presentation for Grade IX Employability Skills.
 ## Run locally
 
 Open `index.html` in a browser. `app.js` loads the lesson slides, Green Mission activity, house quiz and class photograph.
+
+<!-- static output configured for Vercel root deployment -->
