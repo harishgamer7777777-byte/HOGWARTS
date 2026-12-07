@@ -14,138 +14,132 @@ window.HOGWARTS_STUDENTS = [
   },
   {
     "id": 3,
-    "name": "MS Joicy A",
-    "photo": "",
-    "house": "Ravenclaw"
-  },
-  {
-    "id": 4,
     "name": "Vishnu G",
     "photo": "",
     "house": "Slytherin"
   },
   {
-    "id": 5,
+    "id": 4,
     "name": "Gowtham Raj PM",
     "photo": "",
     "house": "Gryffindor"
   },
   {
-    "id": 6,
+    "id": 5,
     "name": "Sanjeev S",
     "photo": "",
     "house": "Hufflepuff"
   },
   {
-    "id": 7,
+    "id": 6,
     "name": "Santhosh Kumar A",
     "photo": "",
     "house": "Ravenclaw"
   },
   {
-    "id": 8,
+    "id": 7,
     "name": "Kaviya Saravanan",
     "photo": "",
     "house": "Slytherin"
   },
   {
-    "id": 9,
+    "id": 8,
     "name": "Kaviyazhini N",
     "photo": "",
     "house": "Gryffindor"
   },
   {
-    "id": 10,
+    "id": 9,
     "name": "Uthra Sri K",
     "photo": "",
     "house": "Hufflepuff"
   },
   {
-    "id": 11,
+    "id": 10,
     "name": "Gurudharani P",
     "photo": "",
     "house": "Ravenclaw"
   },
   {
-    "id": 12,
+    "id": 11,
     "name": "Sanju Shree M R",
     "photo": "",
     "house": "Slytherin"
   },
   {
-    "id": 13,
+    "id": 12,
     "name": "Thanvanthrika K",
     "photo": "",
     "house": "Gryffindor"
   },
   {
-    "id": 14,
+    "id": 13,
     "name": "Raksitha M",
     "photo": "",
     "house": "Hufflepuff"
   },
   {
-    "id": 15,
+    "id": 14,
     "name": "Hanshika A",
     "photo": "",
     "house": "Ravenclaw"
   },
   {
-    "id": 16,
+    "id": 15,
     "name": "Prajna M",
     "photo": "",
     "house": "Slytherin"
   },
   {
-    "id": 17,
+    "id": 16,
     "name": "Vedhika P",
     "photo": "",
     "house": "Gryffindor"
   },
   {
-    "id": 18,
+    "id": 17,
     "name": "Yugadhithyan T",
     "photo": "",
     "house": "Hufflepuff"
   },
   {
-    "id": 19,
+    "id": 18,
     "name": "Durjay S",
     "photo": "",
     "house": "Ravenclaw"
   },
   {
-    "id": 20,
+    "id": 19,
     "name": "Akshith J.Y",
     "photo": "",
     "house": "Slytherin"
   },
   {
-    "id": 21,
+    "id": 20,
     "name": "Lakshan Dev B",
     "photo": "",
     "house": "Gryffindor"
   },
   {
-    "id": 22,
+    "id": 21,
     "name": "Shadana B",
     "photo": "",
     "house": "Hufflepuff"
   },
   {
-    "id": 23,
+    "id": 22,
     "name": "Thejasai M S",
     "photo": "",
     "house": "Ravenclaw"
   },
   {
-    "id": 24,
+    "id": 23,
     "name": "Dharshick S",
     "photo": "",
     "house": "Slytherin"
   },
   {
-    "id": 25,
+    "id": 24,
     "name": "Vigneshwaran K.A",
     "photo": "",
     "house": "Gryffindor"
