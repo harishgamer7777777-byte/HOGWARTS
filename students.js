@@ -1,0 +1,2 @@
+/* Replace this starter roster with the 28 verified student names and photo paths when supplied. Never guess student identities. */
+window.HOGWARTS_STUDENTS = Array.from({length:28},(_,i)=>({id:i+1,name:`Student ${String(i+1).padStart(2,"0")}`,photo:"",house:["Gryffindor","Hufflepuff","Ravenclaw","Slytherin"][i%4]}));
