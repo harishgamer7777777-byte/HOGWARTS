@@ -1,0 +1,8 @@
+{
+  "name": "hogwarts-green-economy-classroom",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node --check app.js && node --check students.js"
+  }
+}
