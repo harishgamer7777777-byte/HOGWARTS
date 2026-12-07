@@ -41,3 +41,6 @@ $$(".house-card").forEach(b=>b.onclick=()=>{activeHouse=b.dataset.house;$$(".hou
 $("#enterBtn").onclick=()=>$("#welcome").scrollIntoView({behavior:"smooth"});$("#backTop").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 let soundOn=false;$("#soundToggle").onclick=()=>{soundOn=!soundOn;$("#soundToggle span").textContent=soundOn?"Sound on":"Sound off";if(soundOn)speak("Welcome to Hogwarts. Your Green Economy mission begins now.");else if("speechSynthesis"in window)window.speechSynthesis.cancel()};
 document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"&&document.activeElement.tagName!=="BUTTON"){slideIndex=(slideIndex+1)%slides.length;renderSlide()}if(e.key==="ArrowLeft"&&document.activeElement.tagName!=="BUTTON"){slideIndex=(slideIndex+slides.length-1)%slides.length;renderSlide()}});
+
+// Load the class group photograph from its committed text asset.
+fetch("class-photo.b64").then(r=>{if(!r.ok)throw new Error("photo asset unavailable");return r.text()}).then(b64=>{const img=document.getElementById("classPhoto");if(img)img.src="data:image/jpeg;base64,"+b64.trim()}).catch(()=>{const wrap=document.querySelector(".class-photo-wrap");if(wrap)wrap.classList.add("photo-unavailable")});
