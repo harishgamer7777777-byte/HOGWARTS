@@ -36,7 +36,7 @@ function renderQuestion(){const q=questions[qIndex];answered=false;$("#quizHouse
 function answerQuiz(i){if(answered)return;answered=true;const q=questions[qIndex];$$(".quiz-option").forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct");if(j===i&&i!==q.c)b.classList.add("wrong")});if(i===q.c){scores[activeHouse]+=10;$("#quizFeedback").textContent="Correct! Ten points to "+activeHouse+"!";speak("Ten points to "+activeHouse+"!");}else $("#quizFeedback").textContent="Not quite. No points this time. The correct answer is: "+q.a[q.c]+".";renderBoard();$("#nextQuestionBtn").classList.remove("hidden")}
 function nextQuiz(){qIndex++;if(qIndex>=questions.length){$("#quizQuestion").textContent="The quiz is complete!";$("#quizOptions").innerHTML="";$("#quizFeedback").textContent="The final House Cup standings are ready.";$("#nextQuestionBtn").classList.add("hidden");showWinner();return}renderQuestion()}
 function showWinner(){const max=Math.max(...Object.values(scores)),winners=houses.filter(h=>scores[h]===max);$("#quizFinish").classList.remove("hidden");$("#winnerTitle").textContent=winners.length>1?"The House Cup is shared!":winners[0]+" wins the House Cup!";$("#winnerCopy").textContent=winners.length>1?"A remarkable tie at "+max+" points.":"Congratulations, "+winners[0]+"! Your house finishes with "+max+" points.";$("#announceBtn").dataset.winner=winners.join(" and ");}
-function speak(t){if(!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.82;u.pitch=.78;u.volume=1;window.speechSynthesis.speak(u)}
+function speak(t){professorVoice(t)}
 $$(".house-card").forEach(b=>b.onclick=()=>{activeHouse=b.dataset.house;$$(".house-card").forEach(x=>x.classList.toggle("active",x===b));renderQuestion()});$("#nextQuestionBtn").onclick=nextQuiz;$("#restartQuizBtn").onclick=()=>{scores=Object.fromEntries(houses.map(h=>[h,0]));qIndex=0;$("#quizFinish").classList.add("hidden");renderBoard();renderQuestion()};$("#announceBtn").onclick=()=>speak("The House Cup goes to "+$("#announceBtn").dataset.winner+". Congratulations, young scholars. May you use your knowledge to build a greener future.");renderBoard();renderQuestion();
 $("#enterBtn").onclick=()=>$("#welcome").scrollIntoView({behavior:"smooth"});$("#backTop").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 let soundOn=false;$("#soundToggle").onclick=()=>{soundOn=!soundOn;$("#soundToggle span").textContent=soundOn?"Sound on":"Sound off";if(soundOn)speak("Welcome to Hogwarts. Your Green Economy mission begins now.");else if("speechSynthesis"in window)window.speechSynthesis.cancel()};
@@ -94,7 +94,7 @@ function makeStudentPortraits(){
    s.photo=canvas.toDataURL("image/jpeg",.86);
   });
   const grid=document.querySelector("#studentGallery");
-  if(grid)grid.innerHTML=rosterNow.map(s=>'<article class="student-card"><div class="student-avatar"><img src="'+(s.photo||"")+'" alt="'+s.name+'" loading="lazy"></div><strong>'+s.name+'</strong><small>'+s.house+'</small></article>').join("");
+  if(grid)grid.innerHTML=sortingHouses.map(h=>'<div class="house-roster-group house-'+h.toLowerCase()+'"><h3>'+h+'</h3><div class="house-roster-grid">'+rosterNow.filter(s=>s.house===h).map(s=>'<article class="student-card"><div class="student-avatar"><img src="'+(s.photo||"")+'" alt="'+s.name+'" loading="lazy"></div><strong>'+s.name+'</strong><small>'+h+'</small></article>').join("")+'</div></div>').join("");
  };
  img.src="data:image/jpeg;base64,"+window.HOGWARTS_GROUP_PHOTO;
 }
