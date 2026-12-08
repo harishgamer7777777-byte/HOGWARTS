@@ -288,3 +288,36 @@ if(document.body.dataset.page==="secret"){
  });
  try{if(localStorage.getItem("hogwarts-secret-unlocked")==="yes"){feedback.textContent="✨ You have already unlocked the chamber!";prize.classList.remove("hidden")}}catch(e){}
 }
+
+
+/* Global immersive experience: navigation, progress, reveal, sparkles and keyboard help */
+(()=> {
+ const init=()=>{
+  const nav=document.querySelector(".nav"),body=document.body;
+  if(!document.querySelector(".reading-progress")){const p=document.createElement("div");p.className="reading-progress";p.innerHTML="<span></span>";body.appendChild(p)}
+  const progress=document.querySelector(".reading-progress span");
+  const updateProgress=()=>{const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+"%"};
+  addEventListener("scroll",updateProgress,{passive:true});updateProgress();
+  if(nav){
+   const current=location.pathname.split("/").pop()||"index.html";
+   nav.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")===current){a.classList.add("active-page");a.setAttribute("aria-current","page")}});
+   const menu=document.createElement("button");menu.type="button";menu.className="mobile-menu-toggle";menu.setAttribute("aria-label","Open navigation");menu.setAttribute("aria-expanded","false");menu.innerHTML="<span></span><span></span><span></span>";nav.appendChild(menu);
+   const links=nav.querySelector("nav");
+   menu.addEventListener("click",()=>{const open=nav.classList.toggle("menu-open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close navigation":"Open navigation")});
+   links?.addEventListener("click",e=>{if(e.target.closest("a")){nav.classList.remove("menu-open");menu.setAttribute("aria-expanded","false")}});
+  }
+  const revealTargets=document.querySelectorAll(".hero,.panel,.card,.student,.house-reveal");
+  if("IntersectionObserver"in window){
+   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("magic-visible");observer.unobserve(entry.target)}}),{threshold:.08,rootMargin:"0px 0px -25px 0px"});
+   revealTargets.forEach(el=>{if(!el.closest("#groups")&&!el.classList.contains("hidden")){el.classList.add("magic-reveal");observer.observe(el)}});
+  }else revealTargets.forEach(el=>el.classList.add("magic-visible"));
+  if(!document.querySelector(".back-to-top")){const top=document.createElement("button");top.className="back-to-top";top.type="button";top.setAttribute("aria-label","Back to top");top.textContent="↑";body.appendChild(top);top.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));addEventListener("scroll",()=>top.classList.toggle("shown",scrollY>420),{passive:true})}
+  document.addEventListener("click",e=>{
+   const target=e.target.closest(".btn,.card,.option,.mobile-menu-toggle");
+   if(!target||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   const rect=target.getBoundingClientRect(),spark=document.createElement("span");spark.className="click-spark";spark.textContent="✦";spark.style.left=(e.clientX||rect.left+rect.width/2)+"px";spark.style.top=(e.clientY||rect.top+rect.height/2)+"px";body.appendChild(spark);setTimeout(()=>spark.remove(),850);
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")nav?.classList.remove("menu-open");if(e.key==="Home"&&e.altKey){e.preventDefault();scrollTo({top:0,behavior:"smooth"})}});
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
