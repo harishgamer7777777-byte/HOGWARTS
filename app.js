@@ -154,3 +154,14 @@ function answerQuiz(i){
  else $("#quizFeedback").textContent="Not quite. No points this time. The correct answer is: "+q.a[q.c]+".";
  renderBoard();$("#nextQuestionBtn").classList.remove("hidden");
 }
+
+function renderQuestion(){
+ window.__houseStudentTurns=window.__houseStudentTurns||{Gryffindor:[],Hufflepuff:[],Ravenclaw:[],Slytherin:[]};
+ if(quizComplete)return;
+ const q=questions[qIndex];answered=false;
+ const eligible=roster.filter(s=>s.house===activeHouse&&!window.__houseStudentTurns[activeHouse].includes(s.id));
+ if(!eligible.length){$("#quizStudentName").textContent="Everyone in "+activeHouse+" has had a turn";$("#quizStudentHouse").textContent="Choose another house or restart the quiz";activeStudent=null;}
+ else{activeStudent=eligible[Math.floor(Math.random()*eligible.length)];window.__houseStudentTurns[activeHouse].push(activeStudent.id);$("#quizStudentName").textContent=activeStudent.name;$("#quizStudentHouse").textContent=activeHouse+" · "+houseHeads[activeHouse];const wheel=$("#quizWheel");wheel.textContent=houseIcons[activeHouse];wheel.classList.remove("spinning");void wheel.offsetWidth;wheel.classList.add("spinning");}
+ $("#quizHouseLabel").textContent=activeHouse+" HOUSE TURN";$("#quizCount").textContent="QUESTION "+(qIndex+1)+" / "+questions.length;$("#quizQuestion").textContent=q.q;$("#quizOptions").innerHTML=q.a.map((a,i)=>'<button class="quiz-option" data-i="'+i+'">'+a+'</button>').join("");$("#quizFeedback").textContent="";$("#nextQuestionBtn").classList.add("hidden");$$(".quiz-option").forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i));
+}
+function makeStudentPortraits(){}
