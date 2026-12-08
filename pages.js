@@ -1,11 +1,16 @@
 const $=s=>document.querySelector(s), roster=window.HOGWARTS_STUDENTS||[], hs=["Gryffindor","Hufflepuff","Ravenclaw","Slytherin"], heads=["Minerva McGonagall","Pomona Sprout","Filius Flitwick","Severus Snape"],icons=["🦁","🦡","🦅","🐍"];
 window.HOGWARTS_MEDIA=window.HOGWARTS_MEDIA||{spriteURL:""};
 const card=s=>{
- const id=Math.max(1,Number(s.id)||1)-1,col=id%6,row=Math.floor(id/6);
+ const houseRow=hs.indexOf(s.house);
+ const gender=s.gender||"boy";
+ const sameGender=roster.filter(x=>x.house===s.house&&x.gender===gender);
+ const rank=Math.max(0,sameGender.findIndex(x=>x.id===s.id));
+ const spriteCols=gender==="girl"?[1,3,5]:[0,2,4];
+ const col=spriteCols[rank%3],row=Math.max(0,houseRow);
  const posX=(col/5)*100,posY=(row/3)*100;
  const initials=s.name.split(/\\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
  const portrait=window.HOGWARTS_MEDIA.spriteURL
-  ? '<div class="portrait student-portrait" role="img" aria-label="Illustrated portrait of '+s.name+'" style="background-image:url('+window.HOGWARTS_MEDIA.spriteURL+');background-position:'+posX+'% '+posY+'%;background-size:600% 400%"></div>'
+  ? '<div class="portrait student-portrait" role="img" aria-label="'+(gender==="girl"?"Girl":"Boy")+' illustrated portrait for '+s.name+'" style="background-image:url('+window.HOGWARTS_MEDIA.spriteURL+');background-position:'+posX+'% '+posY+'%;background-size:600% 400%"></div>'
   : '<div class="portrait">'+initials+'</div>';
  return '<article class="student">'+portrait+'<strong>'+s.name+'</strong><small>'+s.house+'</small></article>';
 };
