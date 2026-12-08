@@ -233,7 +233,7 @@ function prepareNextRound(){
   const winnerText=max===0?"The House Cup awaits its first points!":w.join(" & ")+" "+(w.length===1?"wins":"share")+" the House Cup with "+max+" points!";
   $("#winner").textContent=winnerText;
   window.hogwartsFinalScores=[...score];
-  $("#finalscores").innerHTML=hs.map((h,i)=>"<span class=\\"final-house-score\\">"+icons[i]+" "+h+" <b>"+score[i]+" points</b></span>").join("");
+   $("#finalscores").innerHTML=hs.map((h,i)=>'<span class="final-house-score">'+icons[i]+" "+h+" <b>"+score[i]+" points</b></span>").join("");
   if(!finish.querySelector("#hogwarts-house-cup-replay")){
    const replay=document.createElement("button");replay.type="button";replay.id="hogwarts-house-cup-replay";replay.className="btn";replay.textContent="🔊 HEAR THE HOUSE CUP RESULTS";
    replay.addEventListener("click",()=>window.hogwartsSpeakHouseCup?.(window.hogwartsFinalScores,hs,icons));
