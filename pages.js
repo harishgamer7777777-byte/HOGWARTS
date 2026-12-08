@@ -8,10 +8,13 @@
   document.body.appendChild(gate);return gate;
  };
  const unlock=()=>{
+  try{sessionStorage.setItem(STORAGE_KEY,"yes")}catch(e){}
   const gate=makeGate();gate.classList.add("spell-gate-opening");document.documentElement.classList.remove("hogwarts-locked");
   setTimeout(()=>gate.remove(),1250);
  };
  const init=()=>{
+  let unlocked=false;try{unlocked=sessionStorage.getItem(STORAGE_KEY)==="yes"}catch(e){}
+  if(unlocked){document.documentElement.classList.remove("hogwarts-locked");return}
   document.documentElement.classList.add("hogwarts-locked");
   const gate=makeGate(),input=gate.querySelector("#hogwarts-spell-input"),feedback=gate.querySelector("#hogwarts-spell-feedback");
   if(gate.dataset.lumosBound==="yes"){input?.focus({preventScroll:true});return}
@@ -45,7 +48,7 @@
   panel.querySelector("#hogwarts-nox-form").addEventListener("submit",e=>{
    e.preventDefault();const field=panel.querySelector("#hogwarts-nox-input"),feedback=panel.querySelector("#hogwarts-nox-feedback");
    if(field.value.trim().toLowerCase()!=="nox"){feedback.textContent="The closing spell is not quite right.";field.value="";field.focus();return}
-   try{localStorage.removeItem(STORAGE_KEY)}catch(err){}
+   try{sessionStorage.removeItem(STORAGE_KEY)}catch(err){}
    document.documentElement.classList.add("hogwarts-locked");
    const gate=makeGate();gate.classList.add("spell-gate-nox");gate.querySelector("#hogwarts-spell-feedback").textContent="The castle sleeps. Type LUMOS when you wish to return.";init();
    setTimeout(()=>{gate.classList.remove("spell-gate-nox");gate.querySelector("#hogwarts-spell-input")?.focus({preventScroll:true})},900);
