@@ -255,15 +255,31 @@ function prepareNextRound(){
 }
 if(document.body.dataset.page==="quiz"){
  wheels=makeQuizWheel();addSpellDuelBackground();board();
- $("#spin-house").addEventListener("click",async()=>{
-  const eligible=hs.map((h,i)=>({h,i,count:available.filter(s=>s.house===h).length})).filter(x=>x.count>0);
-  if(!eligible.length)return;
-  $("#spin-house").disabled=true;$("#house-hint").textContent="The houses are turning…";
-  const chosen=eligible[Math.floor(Math.random()*eligible.length)];
-  const idx=hs.findIndex(h=>h===chosen.h);
-  await spinTo(wheels.houseWheel,idx,4);
-  selectedHouse=idx;$("#house-hint").textContent=icons[idx]+" "+hs[idx]+" has been chosen!";
-  updateStudentWheel();$("#spin-student").disabled=false;
+ const houseButton=$("#spin-house");
+ houseButton.addEventListener("click",async()=>{
+  if(houseButton.dataset.spinning==="yes")return;
+  const eligible=hs.map((h,i)=>({h,i,count:available.filter(s=>(s.house||"").trim().toLowerCase()===h.toLowerCase()).length})).filter(x=>x.count>0);
+  if(!eligible.length){
+   $("#house-hint").textContent="No students found. Please refresh the quiz page.";
+   return;
+  }
+  houseButton.dataset.spinning="yes";
+  houseButton.disabled=true;
+  $("#house-hint").textContent="✨ The Sorting Hat is choosing your house…";
+  try{
+   const chosen=eligible[Math.floor(Math.random()*eligible.length)];
+   await spinTo(wheels.houseWheel,chosen.i,4);
+   selectedHouse=chosen.i;
+   $("#house-hint").textContent=icons[selectedHouse]+" "+hs[selectedHouse]+" has been chosen!";
+   updateStudentWheel();
+   $("#spin-student").disabled=false;
+  }catch(error){
+   console.error("House wheel failed:",error);
+   $("#house-hint").textContent="The wheel paused. Please click SPIN HOUSE again.";
+  }finally{
+   houseButton.dataset.spinning="no";
+   houseButton.disabled=false;
+  }
  });
  $("#spin-student").addEventListener("click",async()=>{
   if(selectedHouse<0)return;
