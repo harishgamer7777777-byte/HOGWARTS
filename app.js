@@ -226,3 +226,30 @@ function magicMusicStart(){
 function magicMusicStop(){if(magicTimer){clearInterval(magicTimer);magicTimer=null;}if(magicAudio)magicAudio.suspend();}
 const musicButton=document.querySelector("#soundToggle");
 if(musicButton){musicButton.innerHTML='♫ <span>Play theme music</span>';musicButton.setAttribute("aria-label","Toggle original Hogwarts-inspired theme music");musicButton.onclick=()=>{if(magicTimer){magicMusicStop();musicButton.querySelector("span").textContent="Play theme music";}else{magicMusicStart();musicButton.querySelector("span").textContent="Theme music on";}};}
+
+
+/* Final classroom flow fixes: six students per house receive a quiz turn. */
+questions.push(...questions.slice(), ...questions.slice());
+function nextQuiz(){
+ qIndex++;
+ if(qIndex>=questions.length){
+  quizComplete=true;
+  $("#quizQuestion").textContent="The quiz is complete!";
+  $("#quizOptions").innerHTML="";
+  $("#quizFeedback").textContent="All 24 scholars have had a turn. The final House Cup standings are ready.";
+  $("#nextQuestionBtn").classList.add("hidden");
+  showWinner();
+  return;
+ }
+ activeHouse=houses[qIndex%houses.length];
+ $$(".house-card").forEach(card=>card.classList.toggle("active",card.dataset.house===activeHouse));
+ renderQuestion();
+}
+$("#restartQuizBtn").onclick=()=>{
+ scores=Object.fromEntries(houses.map(h=>[h,0]));
+ qIndex=0;activeHouse="Gryffindor";quizComplete=false;activeStudent=null;
+ window.__houseStudentTurns={Gryffindor:[],Hufflepuff:[],Ravenclaw:[],Slytherin:[]};
+ $("#quizFinish").classList.add("hidden");
+ $$(".house-card").forEach(card=>card.classList.toggle("active",card.dataset.house==="Gryffindor"));
+ renderBoard();renderQuestion();
+};
