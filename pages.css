@@ -137,3 +137,28 @@ body:after{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;ba
 #question{animation:none!important;opacity:1!important;visibility:visible!important;filter:none!important;transition:none!important}
 #quizpanel,#quizpanel.is-visible,#quizpanel.reveal-on-scroll{animation:none!important;opacity:1;filter:none;transition:box-shadow .25s ease,border-color .25s ease}
 #quizpanel .reveal-on-scroll,#question.slide-in,#question.slide-out{animation:none!important;opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+
+
+/* Hogwarts spell duel atmosphere — decorative, behind the quiz UI */
+body[data-page="quiz"]{isolation:isolate;overflow-x:hidden}
+.spell-duel-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.68}
+.spell-duel-bg:before{content:"";position:absolute;width:42vw;height:2px;left:8%;top:31%;background:linear-gradient(90deg,transparent,#72d9ff,#fff,#72d9ff,transparent);box-shadow:0 0 12px #73dfff,0 0 34px #43aaff;transform:rotate(22deg);animation:wand-clash-left 5.5s ease-in-out infinite}
+.spell-duel-bg:after{content:"";position:absolute;width:45vw;height:2px;right:5%;top:40%;background:linear-gradient(90deg,transparent,#f2c66e,#fff,#f2c66e,transparent);box-shadow:0 0 12px #f2c66e,0 0 34px #d79a38;transform:rotate(-22deg);animation:wand-clash-right 5.5s ease-in-out infinite}
+.wand{position:absolute;font-size:34px;color:#f3d48c;text-shadow:0 0 12px #f3d48c,0 0 30px #f5c45a;animation:wand-float 4s ease-in-out infinite}
+.wand-left{left:4%;top:27%;transform:rotate(32deg)}.wand-right{right:5%;top:37%;transform:rotate(-32deg);animation-delay:-2s}
+.spell-beam{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px 5px #7bdfff,0 0 38px 15px #429cff;left:50%;top:35%;animation:spell-spark 5.5s ease-in-out infinite}
+.beam-two{background:#fff1c5;box-shadow:0 0 12px 5px #ffe09b,0 0 38px 15px #d69b42;animation-delay:-2.75s}
+.spell-word{position:absolute;font:700 10px Cinzel,Georgia,serif;letter-spacing:3px;color:#f7e5b6;text-shadow:0 0 10px #e9c36e,0 0 24px #65cfff;opacity:0;animation:spell-word-glimmer 8s ease-in-out infinite}
+.spell-one{left:17%;top:18%}.spell-two{right:15%;top:24%;animation-delay:2s}.spell-three{left:22%;bottom:22%;animation-delay:4s}.spell-four{right:20%;bottom:18%;animation-delay:6s}
+@keyframes wand-clash-left{0%,100%{transform:translate(-8vw,-3vh) rotate(18deg);opacity:.18}45%,55%{transform:translate(34vw,5vh) rotate(22deg);opacity:.9}50%{filter:brightness(2);box-shadow:0 0 22px #fff,0 0 70px #60cfff}}
+@keyframes wand-clash-right{0%,100%{transform:translate(8vw,4vh) rotate(-18deg);opacity:.15}45%,55%{transform:translate(-32vw,-5vh) rotate(-22deg);opacity:.9}50%{filter:brightness(2);box-shadow:0 0 22px #fff,0 0 70px #f4c76d}}
+@keyframes spell-spark{0%,40%,100%{transform:translate(-42vw,-10vh) scale(.5);opacity:0}48%{transform:translate(0,0) scale(1.7);opacity:1}56%{transform:translate(38vw,12vh) scale(.6);opacity:0}}
+@keyframes wand-float{0%,100%{translate:0 0;rotate:-5deg}50%{translate:0 -16px;rotate:7deg}}
+@keyframes spell-word-glimmer{0%,12%,100%{opacity:0;transform:translateY(8px) scale(.85)}22%,38%{opacity:.85;transform:translateY(0) scale(1)}48%{opacity:0;transform:translateY(-8px) scale(1.1)}}
+.points-burst{position:fixed;z-index:120;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:7px;padding:22px 34px;border:1px solid #f2d58c;border-radius:22px;background:linear-gradient(145deg,#10251bdc,#07100df2);backdrop-filter:blur(18px);box-shadow:0 0 0 1px #fff2,0 0 35px #e8c87988,0 18px 60px #000b;color:#f9e7b5;text-align:center;animation:points-pop 2s cubic-bezier(.18,.8,.2,1) both}
+.points-burst strong{font:900 clamp(24px,4vw,42px) Cinzel,Georgia,serif;letter-spacing:2px;text-shadow:0 0 16px #f2cf7a}
+.points-burst span{font:700 11px Cinzel,Georgia,serif;letter-spacing:2px}.points-burst i{font-style:normal;font-size:23px;letter-spacing:12px;color:#f7d98c;text-shadow:0 0 15px #f7d98c}
+@keyframes points-pop{0%{opacity:0;scale:.45;filter:blur(10px)}18%{opacity:1;scale:1.08;filter:blur(0)}32%,75%{opacity:1;scale:1}100%{opacity:0;scale:.9;translate:0 -45px}}
+#feedback{font:700 15px/1.5 Cinzel,Georgia,serif;letter-spacing:.4px;color:#ffe7a8;padding:12px 14px;border-radius:14px;background:#e8c87910;border:1px solid #e8c87933}
+body[data-page="quiz"] .wrap,body[data-page="quiz"] .nav,body[data-page="quiz"] footer{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.spell-duel-bg *,.spell-duel-bg:before,.spell-duel-bg:after,.points-burst{animation:none!important}.spell-duel-bg{opacity:.25}}
