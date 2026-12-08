@@ -100,6 +100,18 @@ function spinTo(wheel,index,count,duration=4200){
  wheel.style.transform="rotate("+rotation+"deg)";
  return new Promise(resolve=>setTimeout(resolve,duration+100));
 }
+function addSpellDuelBackground(){
+ if(document.querySelector(".spell-duel-bg"))return;
+ const bg=document.createElement("div");bg.className="spell-duel-bg";bg.setAttribute("aria-hidden","true");
+ bg.innerHTML='<span class="wand wand-left">✦</span><span class="wand wand-right">✧</span><i class="spell-beam beam-one"></i><i class="spell-beam beam-two"></i><span class="spell-word spell-one">LUMOS</span><span class="spell-word spell-two">PROTEGO</span><span class="spell-word spell-three">EXPECTO</span><span class="spell-word spell-four">PATRONUM</span>';
+ document.body.appendChild(bg);
+}
+function showPointsBurst(points,house){
+ const old=document.querySelector(".points-burst");if(old)old.remove();
+ const burst=document.createElement("div");burst.className="points-burst";
+ burst.innerHTML='<strong>+'+points+' POINTS</strong><span>'+house+' HOUSE CUP</span><i>✦ ✧ ⚡ ✧ ✦</i>';
+ document.body.appendChild(burst);setTimeout(()=>burst.remove(),2100);
+}
 function startQuestion(){
  const q=questions[qi];answered=false;
  $("#qnum").textContent="QUESTION "+(qi+1)+" / 24";
@@ -116,8 +128,8 @@ function startQuestion(){
   if(answered)return;answered=true;clearInterval(timerInterval);
   const n=Number(b.dataset.i),elapsed=(Date.now()-timerStart)/1000,points=n===q[2]?Math.max(10,100-Math.floor(elapsed*5)):0;
   $("#options").querySelectorAll("button").forEach((x,k)=>{x.disabled=true;if(k===q[2])x.classList.add("correct");if(k===n&&n!==q[2])x.classList.add("wrong")});
-  if(points){score[selectedHouse]+=points;$("#feedback").textContent="Correct in "+elapsed.toFixed(1)+"s! +"+points+" points to "+hs[selectedHouse]+"."}
-  else $("#feedback").textContent="Not quite! The correct answer is: "+q[1][q[2]]+". +0 points.";
+  if(points){score[selectedHouse]+=points;$("#feedback").textContent="✨ CORRECT! "+elapsed.toFixed(1)+" seconds · YOU EARNED "+points+" POINTS for "+hs[selectedHouse]+"!";showPointsBurst(points,hs[selectedHouse]);}
+  else $("#feedback").textContent="⚡ Not quite! The correct answer is: "+q[1][q[2]]+". You earned 0 points.";
   board();$("#nextq").classList.remove("hidden");
  });
 }
@@ -132,7 +144,7 @@ function prepareNextRound(){
  $("#spin-house").textContent="SPIN HOUSE";
 }
 if(document.body.dataset.page==="quiz"){
- wheels=makeQuizWheel();board();
+ wheels=makeQuizWheel();addSpellDuelBackground();board();
  $("#spin-house").addEventListener("click",async()=>{
   const eligible=hs.map((h,i)=>({h,i,count:available.filter(s=>s.house===h).length})).filter(x=>x.count>0);
   if(!eligible.length)return;
