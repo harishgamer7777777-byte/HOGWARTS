@@ -8,15 +8,14 @@
   document.body.appendChild(gate);return gate;
  };
  const unlock=()=>{
-  try{localStorage.setItem(STORAGE_KEY,"yes")}catch(e){}
   const gate=makeGate();gate.classList.add("spell-gate-opening");document.documentElement.classList.remove("hogwarts-locked");
   setTimeout(()=>gate.remove(),1250);
  };
  const init=()=>{
-  let unlocked=false;try{unlocked=localStorage.getItem(STORAGE_KEY)==="yes"}catch(e){}
-  if(unlocked){document.documentElement.classList.remove("hogwarts-locked");return}
   document.documentElement.classList.add("hogwarts-locked");
   const gate=makeGate(),input=gate.querySelector("#hogwarts-spell-input"),feedback=gate.querySelector("#hogwarts-spell-feedback");
+  if(gate.dataset.lumosBound==="yes"){input?.focus({preventScroll:true});return}
+  gate.dataset.lumosBound="yes";
   gate.querySelector("form").addEventListener("submit",e=>{
    e.preventDefault();
    if((input.value||"").trim().toLowerCase()==="lumos"){feedback.textContent="LUMOS! Let there be light.";gate.classList.add("spell-gate-lighting");unlock()}
@@ -90,12 +89,16 @@ if(document.body.dataset.page==="sorting"){
   const houseOrder=[0,1,2,3];
   groups.innerHTML=houseOrder.map(i=>'<section class="panel house-reveal" style="--house-delay:'+i*380+'ms"><div class="house-banner">'+icons[i]+' <span>'+hs[i]+'</span><em>THE SORTING HAT HAS SPOKEN</em></div><p class="house-head">Head of House: '+heads[i]+'</p><div class="student-grid">'+roster.filter(s=>s.house===hs[i]).map(card).join("")+'</div></section>').join("");
   groups.classList.remove("hidden");
+  groups.style.display="block";groups.style.opacity="1";groups.style.visibility="visible";
   const panels=[...groups.querySelectorAll(".house-reveal")];
-  for(let i=0;i<panels.length;i++){panels[i].classList.add("house-reveal-active");await wait(520)}
+  panels.forEach(panel=>{panel.classList.remove("reveal-on-scroll","magic-reveal");panel.classList.add("is-visible","magic-visible","house-reveal-active");panel.style.opacity="1";panel.style.visibility="visible";panel.style.transform="none";panel.style.filter="none"});
+  groups.querySelectorAll(".student").forEach(student=>{student.classList.remove("reveal-on-scroll","magic-reveal");student.classList.add("is-visible","magic-visible");student.style.opacity="1";student.style.visibility="visible";student.style.transform="none";student.style.filter="none"});
+  for(let i=0;i<panels.length;i++)await wait(520);
   hat.classList.remove("sorting-hat-thinking");hat.classList.add("sorting-hat-final");
   await announce("The houses are chosen! Welcome to Hogwarts, young witches and wizards.");
   btn.textContent="CEREMONY COMPLETE ✨";
   document.body.classList.remove("sorting-ceremony-active");
+  groups.scrollIntoView({behavior:"smooth",block:"start"});
  });
 }
 const slides=[["🌱","What is a Green Economy?","A Green Economy improves human well-being and social equity while reducing environmental risks.",["Low-carbon development","Efficient use of resources","Socially inclusive growth"]],["☀️","Renewable Energy","Renewable energy comes from naturally replenished sources.",["Solar","Wind","Hydropower and biomass"]],["🛍️","Green Consumers","A green consumer chooses products that reduce harm to the environment.",["Choose less packaging","Prefer durable products","Avoid unnecessary waste"]],["🏙️","Green Buildings & Transport","Buildings and transport can be designed to use fewer resources.",["Efficient lighting","Public transport and cycling","Water-saving designs"]],["♻️","Waste & Land Management","Responsible management protects resources for future generations.",["Reduce, reuse, recycle","Compost organic waste","Protect biodiversity"]],["🧠","Green Skills & Jobs","Green skills help people create solutions and work responsibly.",["Problem-solving","Communication","Technical skills"]]];
