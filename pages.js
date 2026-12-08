@@ -1,3 +1,64 @@
+/* Lumos / Nox immersive entry and live House Cup headmaster announcements */
+(()=> {
+ const STORAGE_KEY="hogwarts-lumos-unlocked";
+ const makeGate=()=>{
+  if(document.getElementById("hogwarts-spell-gate"))return document.getElementById("hogwarts-spell-gate");
+  const gate=document.createElement("section");gate.id="hogwarts-spell-gate";gate.setAttribute("aria-label","Hogwarts spell entrance");
+  gate.innerHTML='<div class="spell-gate-stars" aria-hidden="true"></div><div class="spell-gate-content"><div class="spell-gate-mark">✦</div><p class="spell-gate-kicker">THE WIZARDING WORLD AWAITS</p><h1>HOGWARTS</h1><p class="spell-gate-prompt">Speak the spell to enter</p><form id="hogwarts-lumos-form" autocomplete="off"><label class="sr-only" for="hogwarts-spell-input">Enter a spell</label><input id="hogwarts-spell-input" name="spell" type="text" inputmode="text" autocapitalize="none" spellcheck="false" placeholder="Type your spell…" aria-label="Type the spell Lumos" maxlength="24" required><button type="submit">CAST SPELL ✧</button></form><p id="hogwarts-spell-feedback" role="status" aria-live="polite">The Great Hall is waiting in darkness.</p><div class="spell-gate-rune">✧　✦　✧</div></div></section>';
+  document.body.appendChild(gate);return gate;
+ };
+ const unlock=()=>{
+  try{localStorage.setItem(STORAGE_KEY,"yes")}catch(e){}
+  const gate=makeGate();gate.classList.add("spell-gate-opening");document.documentElement.classList.remove("hogwarts-locked");
+  setTimeout(()=>gate.remove(),1250);
+ };
+ const init=()=>{
+  let unlocked=false;try{unlocked=localStorage.getItem(STORAGE_KEY)==="yes"}catch(e){}
+  if(unlocked){document.documentElement.classList.remove("hogwarts-locked");return}
+  document.documentElement.classList.add("hogwarts-locked");
+  const gate=makeGate(),input=gate.querySelector("#hogwarts-spell-input"),feedback=gate.querySelector("#hogwarts-spell-feedback");
+  gate.querySelector("form").addEventListener("submit",e=>{
+   e.preventDefault();
+   if((input.value||"").trim().toLowerCase()==="lumos"){feedback.textContent="LUMOS! Let there be light.";gate.classList.add("spell-gate-lighting");unlock()}
+   else{feedback.textContent="That spell has no power here. Try again.";input.value="";gate.classList.remove("spell-gate-error");void gate.offsetWidth;gate.classList.add("spell-gate-error");input.focus()}
+  });
+  setTimeout(()=>input.focus({preventScroll:true}),120);
+ };
+ window.hogwartsSpeakHouseCup=(scores,houseNames,houseIcons)=>{
+  if(!("speechSynthesis"in window)||!("SpeechSynthesisUtterance"in window))return false;
+  const names=houseNames||["Gryffindor","Hufflepuff","Ravenclaw","Slytherin"],icons=houseIcons||["","", "", ""];
+  const clean=Array.isArray(scores)?scores.map(n=>Math.max(0,Number(n)||0)):[];
+  if(clean.length!==4)return false;
+  window.speechSynthesis.cancel();
+  const voices=window.speechSynthesis.getVoices(),voice=voices.find(v=>/en-GB/i.test(v.lang)&&/male|daniel|george|arthur/i.test(v.name))||voices.find(v=>/en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+  const lines=["Ah… the House Cup standings have been decided."];
+  names.forEach((name,i)=>lines.push(name+" has earned "+clean[i]+" "+(clean[i]===1?"point":"points")+".")); 
+  const max=Math.max(...clean),winners=names.filter((n,i)=>clean[i]===max);
+  lines.push(max===0?"No points have been earned yet. The challenge awaits.":winners.join(" and ")+(winners.length===1?" lead":" share the lead")+" with "+max+" points. Well done, everyone.");
+  lines.forEach((line,i)=>{const u=new SpeechSynthesisUtterance(line);if(voice)u.voice=voice;u.lang=voice?.lang||"en-GB";u.rate=.84;u.pitch=.78;u.volume=1;window.speechSynthesis.speak(u)});
+  return true;
+ };
+ const installNox=()=>{
+  const finish=document.querySelector("#finish");if(!finish||finish.querySelector("#hogwarts-nox-panel"))return;
+  const panel=document.createElement("section");panel.id="hogwarts-nox-panel";panel.className="nox-panel";
+  panel.innerHTML='<div class="nox-divider">✦　THE CEREMONY IS COMPLETE　✦</div><p>The Great Hall will return to darkness when you are ready.</p><form id="hogwarts-nox-form" autocomplete="off"><label class="sr-only" for="hogwarts-nox-input">Enter the closing spell</label><input id="hogwarts-nox-input" type="text" inputmode="text" autocapitalize="none" spellcheck="false" placeholder="Type the closing spell…" maxlength="24" required><button type="submit">CAST NOX</button></form><button type="button" id="hogwarts-replay-voice" class="voice-replay">🔊 HEAR THE HOUSE CUP ANNOUNCEMENT AGAIN</button><p id="hogwarts-nox-feedback" role="status" aria-live="polite"></p>';
+  finish.appendChild(panel);
+  panel.querySelector("#hogwarts-nox-form").addEventListener("submit",e=>{
+   e.preventDefault();const field=panel.querySelector("#hogwarts-nox-input"),feedback=panel.querySelector("#hogwarts-nox-feedback");
+   if(field.value.trim().toLowerCase()!=="nox"){feedback.textContent="The closing spell is not quite right.";field.value="";field.focus();return}
+   try{localStorage.removeItem(STORAGE_KEY)}catch(err){}
+   document.documentElement.classList.add("hogwarts-locked");
+   const gate=makeGate();gate.classList.add("spell-gate-nox");gate.querySelector("#hogwarts-spell-feedback").textContent="The castle sleeps. Type LUMOS when you wish to return.";
+   setTimeout(()=>{gate.classList.remove("spell-gate-nox");gate.querySelector("#hogwarts-spell-input")?.focus({preventScroll:true})},900);
+   window.speechSynthesis?.cancel();
+  });
+  panel.querySelector("#hogwarts-replay-voice").addEventListener("click",()=>window.hogwartsSpeakHouseCup?.(window.hogwartsFinalScores,hs,icons));
+ };
+ const boot=()=>{init();installNox()};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+ window.hogwartsInstallNox=installNox;
+})(); 
+
 const $=s=>document.querySelector(s), roster=window.HOGWARTS_STUDENTS||[], hs=["Gryffindor","Hufflepuff","Ravenclaw","Slytherin"], heads=["Minerva McGonagall","Pomona Sprout","Filius Flitwick","Severus Snape"],icons=["🦁","🦡","🦅","🐍"];
 window.HOGWARTS_MEDIA=window.HOGWARTS_MEDIA||{spriteURL:""};
 const card=s=>{
@@ -158,7 +219,7 @@ function startQuestion(){
 function prepareNextRound(){
  qi++;selectedHouse=-1;selectedStudent=null;
  $("#quizpanel").classList.add("hidden");
- if(qi>=questions.length){$("#manual-quiz-wheel").classList.add("hidden");$("#finish").classList.remove("hidden");const max=Math.max(...score),w=hs.filter((h,i)=>score[i]===max);$("#winner").textContent=w.join(" & ")+" "+(w.length===1?"wins":"share")+" the House Cup!";$("#finalscores").textContent=hs.map((h,i)=>h+": "+score[i]+" points").join(" · ");return}
+ if(qi>=questions.length){$("#manual-quiz-wheel").classList.add("hidden");$("#finish").classList.remove("hidden");const max=Math.max(...score),w=hs.filter((h,i)=>score[i]===max);$("#winner").textContent=w.join(" & ")+" "+(w.length===1?"wins":"share")+" the House Cup!";window.hogwartsFinalScores=[...score];$("#finalscores").innerHTML=hs.map((h,i)=>"<span class=\"final-house-score\">"+icons[i]+" "+h+" <b>"+score[i]+" points</b></span>").join("");window.hogwartsSpeakHouseCup?.(score,hs,icons);window.hogwartsInstallNox?.();return}
  $("#house-hint").textContent="Spin to choose a house";
  $("#student-hint").textContent="Choose a house first";
  $("#spin-student").disabled=true;
