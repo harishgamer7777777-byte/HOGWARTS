@@ -48,7 +48,7 @@
    if(field.value.trim().toLowerCase()!=="nox"){feedback.textContent="The closing spell is not quite right.";field.value="";field.focus();return}
    try{localStorage.removeItem(STORAGE_KEY)}catch(err){}
    document.documentElement.classList.add("hogwarts-locked");
-   const gate=makeGate();gate.classList.add("spell-gate-nox");gate.querySelector("#hogwarts-spell-feedback").textContent="The castle sleeps. Type LUMOS when you wish to return.";
+   const gate=makeGate();gate.classList.add("spell-gate-nox");gate.querySelector("#hogwarts-spell-feedback").textContent="The castle sleeps. Type LUMOS when you wish to return.";init();
    setTimeout(()=>{gate.classList.remove("spell-gate-nox");gate.querySelector("#hogwarts-spell-input")?.focus({preventScroll:true})},900);
    window.speechSynthesis?.cancel();
   });
