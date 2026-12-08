@@ -62,9 +62,9 @@ const questions=[
 ["What does 3R stand for?",["Read, Record, Repeat","Reduce, Reuse, Recycle","Remove, Replace, Return"],1],
 ["Which is clean transport?",["Electric public transit","An idling car","Open burning"],0]
 ];
-let qi=0,score=[0,0,0,0],available=[...roster],selectedHouse=-1,selectedStudent=null,answered=false,timerStart=0,timerInterval=null;
+let savedCup=[0,0,0,0];try{savedCup=JSON.parse(localStorage.getItem("hogwarts-house-cup")||"[0,0,0,0]");if(!Array.isArray(savedCup)||savedCup.length!==4)savedCup=[0,0,0,0]}catch(e){};let qi=0,score=savedCup,available=[...roster],selectedHouse=-1,selectedStudent=null,answered=false,timerStart=0,timerInterval=null;
 const wheelColors=["#6b2528","#b58b42","#243d67","#24513c"];
-function board(){if($("#board"))$("#board").innerHTML=hs.map((h,i)=>'<p>'+icons[i]+' '+h+' <b style="float:right">'+score[i]+' pts</b></p>').join("")}
+function board(){try{localStorage.setItem("hogwarts-house-cup",JSON.stringify(score))}catch(e){}if($("#board"))$("#board").innerHTML=hs.map((h,i)=>'<p>'+icons[i]+' '+h+' <b style="float:right">'+score[i]+' pts</b></p>').join("");renderHomeCup()}
 function makeQuizWheel(){
  const stage=document.createElement("section");stage.id="manual-quiz-wheel";stage.className="wheel-stage glass-panel";
  stage.innerHTML='<div class="wheel-title">THE FOUR-HOUSE CHALLENGE</div><div class="wheel-columns"><div class="wheel-column"><h3>1 · Choose a house</h3><div class="wheel-pointer">▼</div><div class="wheel-shell"><div class="student-wheel" id="house-wheel"></div><div class="wheel-center">✦</div></div><button class="btn" id="spin-house">SPIN HOUSE</button><p class="wheel-hint" id="house-hint">Spin to choose a house</p></div><div class="wheel-column"><h3>2 · Choose a student</h3><div class="wheel-pointer">▼</div><div class="wheel-shell"><div class="student-wheel" id="student-wheel-quiz"></div><div class="wheel-center">✦</div></div><button class="btn" id="spin-student" disabled>SPIN STUDENT</button><p class="wheel-hint" id="student-hint">Choose a house first</p></div></div><p class="wheel-note">Each student can be selected only once per game. Selected students leave the wheel.</p>';
@@ -241,3 +241,28 @@ if(document.body.dataset.page==="quiz"){
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
 })();
+
+
+// Living castle ambience, persistent House Cup and Secret Chamber
+function addCastleAmbience(){
+ if(document.querySelector(".castle-ambience"))return;
+ const a=document.createElement("div");a.className="castle-ambience";a.setAttribute("aria-hidden","true");
+ a.innerHTML='<div class="castle-moon"></div><div class="castle-candles"><i>🕯</i><i>🕯</i><i>🕯</i><i>🕯</i><i>🕯</i></div><div class="castle-mist"></div>';
+ document.body.appendChild(a);
+}
+function renderHomeCup(){
+ const host=$("#home-house-cup");if(!host)return;
+ let totals=[0,0,0,0];try{totals=JSON.parse(localStorage.getItem("hogwarts-house-cup")||"[0,0,0,0]")}catch(e){}
+ const max=Math.max(...totals),leaders=hs.filter((h,i)=>totals[i]===max&&max>0);
+ host.innerHTML='<div class="eyebrow">THE GREAT HALL · LIVE STANDINGS</div><h2>🏆 House Cup</h2><p class="cup-champion">'+(max?icons[totals.indexOf(max)]+" "+leaders.join(" & ")+" leading the cup":"The competition is waiting for its first points!")+'</p><div class="cup-grid">'+hs.map((h,i)=>'<div class="cup-row"><span>'+icons[i]+' '+h+'</span><strong>'+totals[i]+' pts</strong><i style="width:'+(max?Math.max(4,totals[i]/max*100):4)+'%"></i></div>').join("")+'</div><a class="card cup-cta" href="quiz.html">Earn points in the House Cup Quiz →</a>';
+}
+addCastleAmbience();renderHomeCup();
+if(document.body.dataset.page==="secret"){
+ const answer=$("#secret-answer"),button=$("#unlock-secret"),feedback=$("#secret-feedback"),prize=$("#secret-prize");
+ button?.addEventListener("click",()=>{
+  const correct=["lumos","light","a light","light spell"].includes((answer.value||"").trim().toLowerCase());
+  if(correct){feedback.textContent="✨ Correct! The hidden chamber recognizes you.";prize.classList.remove("hidden");try{localStorage.setItem("hogwarts-secret-unlocked","yes")}catch(e){}}
+  else feedback.textContent="The chamber remains sealed. Hint: the spell that creates light.";
+ });
+ try{if(localStorage.getItem("hogwarts-secret-unlocked")==="yes"){feedback.textContent="✨ You have already unlocked the chamber!";prize.classList.remove("hidden")}}catch(e){}
+}
