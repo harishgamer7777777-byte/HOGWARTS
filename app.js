@@ -199,3 +199,30 @@ function revealSortedClass(){
  const status=document.querySelector("#sortingStatus");if(status)status.textContent="The Sorting Hat has placed all "+list.length+" scholars into four houses.";
  grid.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+/* Original Hogwarts-inspired ambient theme composed with Web Audio API (no film recording). */
+let magicAudio=null,magicTimer=null,magicStep=0,magicMaster=null;
+const magicNotes=[392,440,523.25,659.25,587.33,523.25,440,392,329.63,392,493.88,587.33,523.25,440,392,329.63];
+function playMagicNote(freq,when,duration,volume,type){
+ const osc=magicAudio.createOscillator(),gain=magicAudio.createGain();
+ osc.type=type||"sine";osc.frequency.setValueAtTime(freq,when);
+ gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.08);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+ osc.connect(gain);gain.connect(magicMaster);osc.start(when);osc.stop(when+duration+.03);
+}
+function magicMusicStart(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ if(!magicAudio){magicAudio=new AC();magicMaster=magicAudio.createGain();magicMaster.gain.value=.22;magicMaster.connect(magicAudio.destination);}
+ magicAudio.resume();if(magicTimer)return;
+ magicStep=0;
+ magicTimer=window.setInterval(()=>{
+  if(!magicAudio||magicAudio.state!=="running")return;
+  const now=magicAudio.currentTime+.03,n=magicNotes[magicStep%magicNotes.length];
+  playMagicNote(n,now,1.05,.11,"sine");
+  playMagicNote(n/2,now,.9,.055,"triangle");
+  if(magicStep%4===0)playMagicNote(n*1.5,now+.04,.7,.035,"sine");
+  magicStep++;
+ },620);
+}
+function magicMusicStop(){if(magicTimer){clearInterval(magicTimer);magicTimer=null;}if(magicAudio)magicAudio.suspend();}
+const musicButton=document.querySelector("#soundToggle");
+if(musicButton){musicButton.innerHTML='♫ <span>Play theme music</span>';musicButton.setAttribute("aria-label","Toggle original Hogwarts-inspired theme music");musicButton.onclick=()=>{if(magicTimer){magicMusicStop();musicButton.querySelector("span").textContent="Play theme music";}else{magicMusicStart();musicButton.querySelector("span").textContent="Theme music on";}};}
