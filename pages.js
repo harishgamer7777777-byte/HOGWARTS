@@ -309,47 +309,31 @@ if(document.body.dataset.page==="quiz"){
 })();
 
 
-/* Hogwarts Media Pack ZIP loader: extracts the uploaded audio and portrait sprite in-browser */
-(()=> {
- const ZIP_URL="https://raw.githubusercontent.com/harishgamer7777777-byte/HOGWARTS/main/assets/Hogwarts-Media-Pack%20(5).zip";
- const addScript=src=>new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});
- const load=async()=>{
-  try{
-   if(!window.JSZip){try{await addScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js")}catch(primary){await addScript("https://unpkg.com/jszip@3.10.1/dist/jszip.min.js")}}
-   const response=await fetch(ZIP_URL,{cache:"no-cache"});
-   if(!response.ok) throw new Error("Media ZIP could not be fetched ("+response.status+")");
-   const zip=await JSZip.loadAsync(await response.arrayBuffer());
-   const files=Object.values(zip.files).filter(f=>!f.dir);
-   const audioFile=files.find(f=>f.name.endsWith("hogwarts-theme.mp3"));
-   const spriteFile=files.find(f=>f.name.endsWith("hogwarts-student-sprite.webp"));
-   if(spriteFile){
-    const blob=await spriteFile.async("blob");
-    window.HOGWARTS_MEDIA.spriteURL=URL.createObjectURL(blob);
-    document.querySelectorAll(".student-portrait").forEach(el=>el.style.backgroundImage="url("+window.HOGWARTS_MEDIA.spriteURL+")");
-   }
-   if(audioFile){
-    const blob=await audioFile.async("blob"),audioURL=URL.createObjectURL(blob);
-    const audio=document.createElement("audio");audio.id="hogwarts-theme-audio";audio.src=audioURL;audio.loop=true;audio.preload="none";document.body.appendChild(audio);
-    const player=document.createElement("aside");player.id="hogwarts-music-player";
-    player.innerHTML='<button type="button" id="hogwarts-music-toggle">♫ Play theme</button><span id="hogwarts-music-status">The Great Hall soundtrack</span>';
-    document.body.appendChild(player);
-    const button=player.querySelector("button"),status=player.querySelector("span");
-    const sync=()=>{button.textContent=audio.paused?"♫ Play theme":"Ⅱ Pause theme";status.textContent=audio.paused?"Tap anywhere to play":"Now playing"};
-    const play=async()=>{try{await audio.play();try{localStorage.setItem("hogwarts-music-enabled","yes")}catch(e){}sync()}catch(e){status.textContent="Tap anywhere to start music"}};
-    audio.addEventListener("play",sync);audio.addEventListener("pause",sync);
-    button.addEventListener("click",async()=>{if(audio.paused)await play();else{audio.pause();try{localStorage.setItem("hogwarts-music-enabled","no")}catch(e){}}});
-    let wanted=true;try{wanted=localStorage.getItem("hogwarts-music-enabled")!=="no"}catch(e){}
-    if(wanted)play();
-    const resume=()=>{if(wanted&&audio.paused)play()};
-    document.addEventListener("pointerdown",resume,{passive:true});document.addEventListener("keydown",resume);
-   }
-   document.documentElement.classList.add("hogwarts-media-ready");
-  }catch(error){console.warn("Hogwarts media pack:",error);}
+/* Hogwarts theme music and portrait assets — direct files, no ZIP/CDN library required */
+(()=>{
+ const base="https://raw.githubusercontent.com/harishgamer7777777-byte/HOGWARTS/main/hogwarts-media-pack/assets/";
+ const load=()=>{
+  window.HOGWARTS_MEDIA=window.HOGWARTS_MEDIA||{};
+  window.HOGWARTS_MEDIA.spriteURL=base+"hogwarts-student-sprite.webp";
+  document.querySelectorAll(".student-portrait").forEach(el=>{el.style.backgroundImage='url("'+window.HOGWARTS_MEDIA.spriteURL+'")'});
+  if(document.getElementById("hogwarts-theme-audio"))return;
+  const audio=document.createElement("audio");audio.id="hogwarts-theme-audio";audio.src=base+"hogwarts-theme.mp3";audio.loop=true;audio.preload="none";document.body.appendChild(audio);
+  const player=document.createElement("aside");player.id="hogwarts-music-player";
+  player.innerHTML='<button type="button" id="hogwarts-music-toggle">♫ Play theme</button><span id="hogwarts-music-status">The Great Hall soundtrack</span>';
+  document.body.appendChild(player);
+  const button=player.querySelector("button"),status=player.querySelector("span");
+  const sync=()=>{button.textContent=audio.paused?"♫ Play theme":"Ⅱ Pause theme";status.textContent=audio.paused?"The Great Hall soundtrack":"Now playing"};
+  const play=async()=>{try{await audio.play();try{localStorage.setItem("hogwarts-music-enabled","yes")}catch(e){}sync()}catch(e){status.textContent="Click Play theme to start"}};
+  audio.addEventListener("play",sync);audio.addEventListener("pause",sync);
+  audio.addEventListener("error",()=>{status.textContent="Music file could not load — check connection"});
+  button.addEventListener("click",()=>{if(audio.paused)play();else{audio.pause();try{localStorage.setItem("hogwarts-music-enabled","no")}catch(e){}}});
+  let wanted=true;try{wanted=localStorage.getItem("hogwarts-music-enabled")!=="no"}catch(e){}
+  if(wanted){audio.addEventListener("canplay",()=>{if(wanted&&audio.paused)play()},{once:true});}
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
 })();
-
-
+ 
+ 
 // Living castle ambience, persistent House Cup and Secret Chamber
 function addCastleAmbience(){
  if(document.querySelector(".castle-ambience"))return;
