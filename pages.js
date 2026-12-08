@@ -1,5 +1,14 @@
 const $=s=>document.querySelector(s), roster=window.HOGWARTS_STUDENTS||[], hs=["Gryffindor","Hufflepuff","Ravenclaw","Slytherin"], heads=["Minerva McGonagall","Pomona Sprout","Filius Flitwick","Severus Snape"],icons=["🦁","🦡","🦅","🐍"];
-const card=s=>'<article class="student"><div class="portrait">'+s.name.split(/\\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()+'</div><strong>'+s.name+'</strong><small>'+s.house+'</small></article>';
+window.HOGWARTS_MEDIA=window.HOGWARTS_MEDIA||{spriteURL:""};
+const card=s=>{
+ const id=Math.max(1,Number(s.id)||1)-1,col=id%6,row=Math.floor(id/6);
+ const posX=(col/5)*100,posY=(row/3)*100;
+ const initials=s.name.split(/\\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
+ const portrait=window.HOGWARTS_MEDIA.spriteURL
+  ? '<div class="portrait student-portrait" role="img" aria-label="Illustrated portrait of '+s.name+'" style="background-image:url('+window.HOGWARTS_MEDIA.spriteURL+');background-position:'+posX+'% '+posY+'%;background-size:600% 400%"></div>'
+  : '<div class="portrait">'+initials+'</div>';
+ return '<article class="student">'+portrait+'<strong>'+s.name+'</strong><small>'+s.house+'</small></article>';
+};
 if(document.body.dataset.page==="sorting")$("#sort")?.addEventListener("click",()=>{const b=$("#sort");b.disabled=true;$("#hat").style.animation="float .3s ease-in-out 8";$("#sortline").textContent="The Sorting Hat is deciding…";setTimeout(()=>{$("#groups").innerHTML=hs.map((h,i)=>'<section class="panel"><h2>'+icons[i]+' '+h+'</h2><p>Head: '+heads[i]+'</p><div class="student-grid">'+roster.filter(s=>s.house===h).map(card).join("")+'</div></section>').join("");$("#groups").classList.remove("hidden");$("#sortline").textContent="The four houses welcome their scholars!"},2400)});
 const slides=[["🌱","What is a Green Economy?","A Green Economy improves human well-being and social equity while reducing environmental risks.",["Low-carbon development","Efficient use of resources","Socially inclusive growth"]],["☀️","Renewable Energy","Renewable energy comes from naturally replenished sources.",["Solar","Wind","Hydropower and biomass"]],["🛍️","Green Consumers","A green consumer chooses products that reduce harm to the environment.",["Choose less packaging","Prefer durable products","Avoid unnecessary waste"]],["🏙️","Green Buildings & Transport","Buildings and transport can be designed to use fewer resources.",["Efficient lighting","Public transport and cycling","Water-saving designs"]],["♻️","Waste & Land Management","Responsible management protects resources for future generations.",["Reduce, reuse, recycle","Compost organic waste","Protect biodiversity"]],["🧠","Green Skills & Jobs","Green skills help people create solutions and work responsibly.",["Problem-solving","Communication","Technical skills"]]];
 let si=0;function slide(){if(!$("#slide"))return;let s=slides[si];$("#slide").innerHTML='<div class="eyebrow">CHAPTER '+(si+1)+' / 6</div><h2>'+s[0]+' '+s[1]+'</h2><p>'+s[2]+'</p><ul>'+s[3].map(x=>'<li>'+x+'</li>').join("")+'</ul>';$("#bar").style.width=((si+1)/6*100)+'%';$("#counter").textContent=(si+1)+' / 6'}$("#prev")?.addEventListener("click",()=>{si=(si+5)%6;slide()});$("#next")?.addEventListener("click",()=>{si=(si+1)%6;slide()});slide();
@@ -34,4 +43,41 @@ $("#nextq")?.addEventListener("click",()=>{qi++;if(qi===24){$("#quizpanel").clas
  if(!reduce&&matchMedia("(pointer:fine)").matches){const dot=document.createElement("i");dot.className="magic-cursor";document.body.appendChild(dot);let x=innerWidth/2,y=innerHeight/2,tx=x,ty=y;
  addEventListener("pointermove",e=>{tx=e.clientX;ty=e.clientY},{passive:true});
  const move=()=>{x+=(tx-x)*.22;y+=(ty-y)*.22;dot.style.transform="translate3d("+(x-3)+"px,"+(y-3)+"px,0)";requestAnimationFrame(move)};requestAnimationFrame(move)}
+})();
+
+
+/* Hogwarts Media Pack ZIP loader: extracts the uploaded audio and portrait sprite in-browser */
+(()=> {
+ const ZIP_URL="https://raw.githubusercontent.com/harishgamer7777777-byte/HOGWARTS/main/assets/Hogwarts-Media-Pack%20(5).zip";
+ const addScript=src=>new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});
+ const load=async()=>{
+  try{
+   if(!window.JSZip) await addScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");
+   const response=await fetch(ZIP_URL,{cache:"no-cache"});
+   if(!response.ok) throw new Error("Media ZIP could not be fetched ("+response.status+")");
+   const zip=await JSZip.loadAsync(await response.arrayBuffer());
+   const files=Object.values(zip.files).filter(f=>!f.dir);
+   const audioFile=files.find(f=>f.name.endsWith("hogwarts-theme.mp3"));
+   const spriteFile=files.find(f=>f.name.endsWith("hogwarts-student-sprite.webp"));
+   if(spriteFile){
+    const blob=await spriteFile.async("blob");
+    window.HOGWARTS_MEDIA.spriteURL=URL.createObjectURL(blob);
+    document.querySelectorAll(".student-portrait").forEach(el=>el.style.backgroundImage="url("+window.HOGWARTS_MEDIA.spriteURL+")");
+   }
+   if(audioFile){
+    const blob=await audioFile.async("blob"),audioURL=URL.createObjectURL(blob);
+    const audio=document.createElement("audio");audio.id="hogwarts-theme-audio";audio.src=audioURL;audio.loop=true;audio.preload="none";document.body.appendChild(audio);
+    const player=document.createElement("aside");player.id="hogwarts-music-player";
+    player.innerHTML='<button type="button" id="hogwarts-music-toggle">♫ Play theme</button><span id="hogwarts-music-status">The Great Hall soundtrack</span>';
+    document.body.appendChild(player);
+    const button=player.querySelector("button"),status=player.querySelector("span");
+    button.addEventListener("click",async()=>{
+     if(audio.paused){try{await audio.play();button.textContent="Ⅱ Pause theme";status.textContent="Now playing";}catch(e){status.textContent="Tap to try again";}}
+     else{audio.pause();button.textContent="♫ Play theme";status.textContent="Paused";}
+    });
+   }
+   document.documentElement.classList.add("hogwarts-media-ready");
+  }catch(error){console.warn("Hogwarts media pack:",error);}
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
 })();
