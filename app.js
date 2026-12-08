@@ -125,3 +125,32 @@ document.querySelector("#soundToggle")?.addEventListener("click",()=>{
  if(on){startAmbientScore();professorVoice("Welcome to Hogwarts. Your Green Economy mission begins now.");}
  else {stopAmbientScore();if("speechSynthesis"in window)speechSynthesis.cancel();}
 });
+
+/* House quiz student roulette: each house member gets one turn before a repeat. */
+let houseStudentTurns = {Gryffindor:[],Hufflepuff:[],Ravenclaw:[],Slytherin:[]};
+function renderQuestion(){
+ if(quizComplete)return;
+ const q=questions[qIndex]; answered=false;
+ const eligible=roster.filter(s=>s.house===activeHouse&&!houseStudentTurns[activeHouse].includes(s.id));
+ if(!eligible.length){$("#quizStudentName").textContent="Everyone in "+activeHouse+" has had a turn";$("#quizStudentHouse").textContent="Choose another house or restart the quiz";activeStudent=null;}
+ else {
+  activeStudent=eligible[Math.floor(Math.random()*eligible.length)];
+  houseStudentTurns[activeHouse].push(activeStudent.id);
+  $("#quizStudentName").textContent=activeStudent.name;
+  $("#quizStudentHouse").textContent=activeHouse+" · "+houseHeads[activeHouse];
+  const wheel=$("#quizWheel");wheel.textContent=houseIcons[activeHouse];wheel.classList.remove("spinning");void wheel.offsetWidth;wheel.classList.add("spinning");
+ }
+ $("#quizHouseLabel").textContent=activeHouse+" HOUSE TURN";
+ $("#quizCount").textContent="QUESTION "+(qIndex+1)+" / "+questions.length;
+ $("#quizQuestion").textContent=q.q;
+ $("#quizOptions").innerHTML=q.a.map((a,i)=>'<button class="quiz-option" data-i="'+i+'">'+a+'</button>').join("");
+ $("#quizFeedback").textContent="";$("#nextQuestionBtn").classList.add("hidden");
+ $$(".quiz-option").forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i));
+}
+function answerQuiz(i){
+ if(answered||!activeStudent)return;answered=true;const q=questions[qIndex];
+ $$(".quiz-option").forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct");if(j===i&&i!==q.c)b.classList.add("wrong")});
+ if(i===q.c){scores[activeHouse]+=10;$("#quizFeedback").textContent="Correct! Ten points to "+activeHouse+"!";speak("Ten points to "+activeHouse+"!");}
+ else $("#quizFeedback").textContent="Not quite. No points this time. The correct answer is: "+q.a[q.c]+".";
+ renderBoard();$("#nextQuestionBtn").classList.remove("hidden");
+}
