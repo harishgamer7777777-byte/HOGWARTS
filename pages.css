@@ -301,3 +301,43 @@ html:not(.hogwarts-locked) #hogwarts-spell-gate{pointer-events:none}
 @keyframes gate-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @media(max-width:560px){.spell-gate-content{padding:20px 12px}.spell-gate-kicker{letter-spacing:2px;font-size:9px}#hogwarts-lumos-form,#hogwarts-nox-form{flex-direction:column;align-items:center}#hogwarts-lumos-form button,#hogwarts-nox-form button{width:min(100%,300px)}.nox-panel{padding:15px}}
 @media(prefers-reduced-motion:reduce){.spell-gate-stars,.spell-gate-mark,.spell-gate-content{animation:none!important}#hogwarts-spell-gate{transition:none}.spell-gate-opening{animation:none!important;opacity:0!important}}
+
+
+/* Hogwarts printable certificate creator */
+.certificate-page{max-width:1120px}
+.certificate-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.certificate-form label{display:flex;flex-direction:column;gap:8px;color:#f0dfb9;font:12px Cinzel,Georgia,serif;letter-spacing:.4px}
+.certificate-form input,.certificate-form select{width:100%;min-width:0;padding:13px 14px;border:1px solid #9c7a45;border-radius:8px;background:#09120d;color:#fff0d0;font:15px Georgia,serif}
+.certificate-form input:focus,.certificate-form select:focus{outline:2px solid #e5c77e;outline-offset:2px}
+.certificate-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.certificate-note{font-size:13px}
+.certificate-sheet{max-width:1000px;margin:34px auto;padding:16px;background:#f5edda;color:#392b19;box-shadow:0 24px 70px #000b;border-radius:4px;break-inside:avoid}
+.certificate-border{border:5px double #a17b3c;padding:10px;background:#f7f0df}
+.certificate-inner{min-height:570px;border:1px solid #b08b4d;padding:42px 34px;text-align:center;position:relative;background:radial-gradient(ellipse at center,#fffdf5 0%,#f7efd9 75%,#eee0bd 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.certificate-crest{font-size:48px;color:#a17b3c;text-shadow:0 2px 8px #b08b4c55}
+.certificate-school{font:700 clamp(17px,3vw,27px) Cinzel,Georgia,serif;letter-spacing:2px;color:#273d2d;margin:12px 0 5px}
+.certificate-subtitle{font:12px Cinzel,Georgia,serif;letter-spacing:4px;color:#947039;margin:0}
+.certificate-rule{color:#a17b3c;margin:25px 0;font-size:14px;letter-spacing:2px}
+.certificate-inner h2{font:600 clamp(23px,4vw,38px) Cinzel,Georgia,serif;letter-spacing:2px;color:#8b672e;margin:0 0 18px}
+.certificate-presented{font:italic 18px Georgia,serif;color:#54432d;margin:0}
+.certificate-student{font:clamp(38px,7vw,62px) "Great Vibes",cursive;color:#263e2d;border-bottom:1px solid #ad8a50;min-width:55%;padding:4px 22px 8px;margin:14px 0}
+.certificate-house{font:700 13px Cinzel,Georgia,serif;letter-spacing:3px;color:#85622d}
+.certificate-house span{color:#263e2d}
+.certificate-message{font:18px/1.6 Georgia,serif;color:#55452f;max-width:650px;margin:18px auto 28px}
+.certificate-bottom{width:100%;display:grid;grid-template-columns:1fr 100px 1fr;align-items:end;gap:16px;margin-top:auto;padding-top:18px}
+.certificate-bottom>div:not(.certificate-seal){display:flex;flex-direction:column;gap:8px;border-top:1px solid #987542;padding-top:10px}
+.certificate-bottom strong{font:15px Georgia,serif;color:#3b3427}
+.certificate-bottom span{font:9px Cinzel,Georgia,serif;letter-spacing:2px;color:#8b672e}
+.certificate-seal{width:72px;height:72px;margin:auto;border:3px double #a17b3c;border-radius:50%;display:grid;place-content:center;color:#98713a;font:700 28px Cinzel,Georgia,serif;transform:rotate(-12deg)}
+.certificate-seal small{font-size:13px}
+.certificate-footer{font:10px Cinzel,Georgia,serif;letter-spacing:3px;color:#947039;margin:30px 0 0}
+@media(max-width:650px){.certificate-form{grid-template-columns:1fr}.certificate-actions{grid-column:auto}.certificate-inner{min-height:540px;padding:28px 14px}.certificate-bottom{grid-template-columns:1fr 65px 1fr;gap:8px}.certificate-bottom strong{font-size:12px}.certificate-student{min-width:80%}.certificate-footer{letter-spacing:1px;font-size:8px}}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ html,body{background:#fff!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body[data-page="certificate"] .nav,body[data-page="certificate"] footer,body[data-page="certificate"] .hero,body[data-page="certificate"] .certificate-controls,#hogwarts-spell-gate,#hogwarts-music-player,#scroll-progress{display:none!important}
+ body[data-page="certificate"] .wrap{max-width:none;padding:0;margin:0}
+ body[data-page="certificate"] .certificate-sheet{display:block!important;max-width:none;width:100%;margin:0;padding:5mm;box-shadow:none;border-radius:0}
+ .certificate-inner{min-height:175mm;padding:10mm 15mm}
+ .certificate-border{padding:4mm}
+}
