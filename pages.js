@@ -14,7 +14,29 @@ const card=s=>{
   : '<div class="portrait">'+initials+'</div>';
  return '<article class="student">'+portrait+'<strong>'+s.name+'</strong><small>'+s.house+'</small></article>';
 };
-if(document.body.dataset.page==="sorting")$("#sort")?.addEventListener("click",()=>{const b=$("#sort");b.disabled=true;$("#hat").style.animation="float .3s ease-in-out 8";$("#sortline").textContent="The Sorting Hat is deciding…";setTimeout(()=>{$("#groups").innerHTML=hs.map((h,i)=>'<section class="panel"><h2>'+icons[i]+' '+h+'</h2><p>Head: '+heads[i]+'</p><div class="student-grid">'+roster.filter(s=>s.house===h).map(card).join("")+'</div></section>').join("");$("#groups").classList.remove("hidden");$("#sortline").textContent="The four houses welcome their scholars!"},2400)});
+if(document.body.dataset.page==="sorting"){
+ const btn=$("#sort"),line=$("#sortline"),hat=$("#hat"),groups=$("#groups");
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const announce=async(message)=>{line.textContent=message;line.classList.remove("ceremony-line-in");void line.offsetWidth;line.classList.add("ceremony-line-in");await wait(1900)};
+ btn?.addEventListener("click",async()=>{
+  btn.disabled=true;document.body.classList.add("sorting-ceremony-active");
+  const panel=btn.closest(".panel");panel?.classList.add("sorting-stage");
+  hat.classList.add("sorting-hat-awake");
+  await announce("The Great Hall grows quiet… the Sorting Hat is waking.");
+  await announce("Hmm… courage, loyalty, wisdom and ambition. Let us discover where each student belongs.");
+  hat.classList.add("sorting-hat-thinking");
+  await wait(1200);
+  const houseOrder=[0,1,2,3];
+  groups.innerHTML=houseOrder.map(i=>'<section class="panel house-reveal" style="--house-delay:'+i*380+'ms"><div class="house-banner">'+icons[i]+' <span>'+hs[i]+'</span><em>THE SORTING HAT HAS SPOKEN</em></div><p class="house-head">Head of House: '+heads[i]+'</p><div class="student-grid">'+roster.filter(s=>s.house===hs[i]).map(card).join("")+'</div></section>').join("");
+  groups.classList.remove("hidden");
+  const panels=[...groups.querySelectorAll(".house-reveal")];
+  for(let i=0;i<panels.length;i++){panels[i].classList.add("house-reveal-active");await wait(520)}
+  hat.classList.remove("sorting-hat-thinking");hat.classList.add("sorting-hat-final");
+  await announce("The houses are chosen! Welcome to Hogwarts, young witches and wizards.");
+  btn.textContent="CEREMONY COMPLETE ✨";
+  document.body.classList.remove("sorting-ceremony-active");
+ });
+}
 const slides=[["🌱","What is a Green Economy?","A Green Economy improves human well-being and social equity while reducing environmental risks.",["Low-carbon development","Efficient use of resources","Socially inclusive growth"]],["☀️","Renewable Energy","Renewable energy comes from naturally replenished sources.",["Solar","Wind","Hydropower and biomass"]],["🛍️","Green Consumers","A green consumer chooses products that reduce harm to the environment.",["Choose less packaging","Prefer durable products","Avoid unnecessary waste"]],["🏙️","Green Buildings & Transport","Buildings and transport can be designed to use fewer resources.",["Efficient lighting","Public transport and cycling","Water-saving designs"]],["♻️","Waste & Land Management","Responsible management protects resources for future generations.",["Reduce, reuse, recycle","Compost organic waste","Protect biodiversity"]],["🧠","Green Skills & Jobs","Green skills help people create solutions and work responsibly.",["Problem-solving","Communication","Technical skills"]]];
 let si=0;function slide(){if(!$("#slide"))return;let s=slides[si];$("#slide").innerHTML='<div class="eyebrow">CHAPTER '+(si+1)+' / 6</div><h2>'+s[0]+' '+s[1]+'</h2><p>'+s[2]+'</p><ul>'+s[3].map(x=>'<li>'+x+'</li>').join("")+'</ul>';$("#bar").style.width=((si+1)/6*100)+'%';$("#counter").textContent=(si+1)+' / 6'}$("#prev")?.addEventListener("click",()=>{si=(si+5)%6;slide()});$("#next")?.addEventListener("click",()=>{si=(si+1)%6;slide()});slide();
 const challenges=[["Your classroom lights are on, but nobody is inside. What should you do?",["Leave them on","Switch them off","Open the windows"],1],["Which source is renewable?",["Coal","Diesel","Solar energy"],2],["What should you do with a reusable bottle?",["Throw it away","Reuse it","Burn it"],1],["Which action saves water?",["Fix a leaking tap","Leave taps running","Wash the road"],0],["Which is a sustainable short trip?",["Walk or cycle","Drive alone","Idle a car"],0]];
