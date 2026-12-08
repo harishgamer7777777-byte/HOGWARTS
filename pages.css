@@ -126,3 +126,14 @@ body:after{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;ba
 .answer-timer{display:inline-block;padding:8px 14px;border:1px solid #d8b66b77;border-radius:999px;background:#ffffff0c;color:#f4d995;font:12px Cinzel,Georgia,serif}
 #spin-house:disabled,#spin-student:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.4)}
 @media(max-width:650px){.wheel-columns{grid-template-columns:1fr}.wheel-column .wheel-shell{width:min(68vw,250px)}}
+
+
+/* Spin wheel names: clear, stable labels inside each segment */
+.student-wheel{overflow:hidden}
+.wheel-label-layer{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2}
+.wheel-segment-label{position:absolute;left:50%;top:50%;width:76px;min-height:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 3px;color:#fff3d1;font:700 8px/1.15 Cinzel,Georgia,serif;letter-spacing:.15px;text-shadow:0 1px 4px #000,0 0 8px #000;white-space:normal;overflow-wrap:anywhere}
+#house-wheel .wheel-segment-label{font-size:10px;width:74px;color:#fff0bd}
+#student-wheel-quiz .wheel-segment-label{font-size:7px;width:78px}
+#question{animation:none!important;opacity:1!important;visibility:visible!important;filter:none!important;transition:none!important}
+#quizpanel,#quizpanel.is-visible,#quizpanel.reveal-on-scroll{animation:none!important;opacity:1;filter:none;transition:box-shadow .25s ease,border-color .25s ease}
+#quizpanel .reveal-on-scroll,#question.slide-in,#question.slide-out{animation:none!important;opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
