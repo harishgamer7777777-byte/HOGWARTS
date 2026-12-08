@@ -344,7 +344,14 @@ if(document.body.dataset.page==="quiz"){
     audio.addEventListener("error",()=>{status.textContent="Theme audio could not be decoded"});
     button.addEventListener("click",()=>{if(audio.paused)play();else{audio.pause();try{localStorage.setItem("hogwarts-music-enabled","no")}catch(e){}}});
     let wanted=true;try{wanted=localStorage.getItem("hogwarts-music-enabled")!=="no"}catch(e){}
-    if(wanted)button.addEventListener("click",()=>{}, {once:true});
+    if(wanted){
+     const startMusic=()=>{if(wanted&&audio.paused)play()};
+     audio.addEventListener("canplay",startMusic,{once:true});
+     audio.load();
+     startMusic();
+     document.addEventListener("pointerdown",startMusic,{once:true,passive:true});
+     document.addEventListener("keydown",startMusic,{once:true});
+    }
    }
    document.documentElement.classList.add("hogwarts-media-ready");
   }catch(error){console.warn("Hogwarts media pack failed:",error);const player=document.getElementById("hogwarts-music-player");if(player)player.querySelector("span").textContent="Music pack could not load";}
