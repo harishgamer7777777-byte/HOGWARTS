@@ -335,7 +335,7 @@ html:not(.hogwarts-locked) #hogwarts-spell-gate{pointer-events:none}
 @media print{
  @page{size:A4 landscape;margin:8mm}
  html,body{background:#fff!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- body[data-page="certificate"] .nav,body[data-page="certificate"] footer,body[data-page="certificate"] .hero,body[data-page="certificate"] .certificate-controls,#hogwarts-spell-gate,#hogwarts-music-player,#scroll-progress{display:none!important}
+ body[data-page="certificate"] .nav,body[data-page="certificate"] footer,body[data-page="certificate"] .hero,body[data-page="certificate"] .certificate-controls{display:none!important}
  body[data-page="certificate"] .wrap{max-width:none;padding:0;margin:0}
  body[data-page="certificate"] .certificate-sheet{display:block!important;max-width:none;width:100%;margin:0;padding:5mm;box-shadow:none;border-radius:0}
  .certificate-inner{min-height:175mm;padding:10mm 15mm}
