@@ -183,3 +183,19 @@ function renderQuestion(){
  else{activeStudent=eligible[Math.floor(Math.random()*eligible.length)];window.__houseStudentTurns[activeHouse].push(activeStudent.id);$("#quizStudentName").textContent=activeStudent.name;$("#quizStudentHouse").textContent=activeHouse+" · "+heads[activeHouse];const wheel=$("#quizWheel");wheel.textContent=icons[activeHouse];wheel.classList.remove("spinning");void wheel.offsetWidth;wheel.classList.add("spinning");}
  $("#quizHouseLabel").textContent=activeHouse+" HOUSE TURN";$("#quizCount").textContent="QUESTION "+(qIndex+1)+" / "+questions.length;$("#quizQuestion").textContent=q.q;$("#quizOptions").innerHTML=q.a.map((a,i)=>'<button class="quiz-option" data-i="'+i+'">'+a+'</button>').join("");$("#quizFeedback").textContent="";$("#nextQuestionBtn").classList.add("hidden");$$(".quiz-option").forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i));
 }
+
+/* Reliable Sorting Ceremony renderer: reveal all students in four visible house groups. */
+function revealSortedClass(){
+ const list=window.HOGWARTS_STUDENTS||[];
+ const houses=["Gryffindor","Hufflepuff","Ravenclaw","Slytherin"];
+ const icons={Gryffindor:"🦁",Hufflepuff:"🦡",Ravenclaw:"🦅",Slytherin:"🐍"};
+ const heads={Gryffindor:"Minerva McGonagall",Hufflepuff:"Pomona Sprout",Ravenclaw:"Filius Flitwick",Slytherin:"Severus Snape"};
+ const grid=document.querySelector("#studentGallery");if(!grid)return;
+ grid.innerHTML=houses.map(h=>{
+  const members=list.filter(s=>s.house===h);
+  return '<section class="house-roster-group house-'+h.toLowerCase()+'"><header class="house-roster-heading"><span>'+icons[h]+'</span><div><h3>'+h+'</h3><small>'+members.length+' scholars · Head: '+heads[h]+'</small></div></header><div class="house-roster-grid">'+members.map(s=>'<article class="student-card"><div class="student-avatar ai-avatar avatar-'+(s.id%8)+'"><span>'+s.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()+'</span><i>✦</i></div><strong>'+s.name+'</strong><small>'+h+'</small></article>').join('')+'</div></section>';
+ }).join("");
+ document.querySelector("#students")?.classList.remove("hidden");
+ const status=document.querySelector("#sortingStatus");if(status)status.textContent="The Sorting Hat has placed all "+list.length+" scholars into four houses.";
+ grid.scrollIntoView({behavior:"smooth",block:"start"});
+}
