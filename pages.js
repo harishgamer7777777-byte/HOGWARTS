@@ -315,7 +315,7 @@ if(document.body.dataset.page==="quiz"){
  const addScript=src=>new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});
  const load=async()=>{
   try{
-   if(!window.JSZip) await addScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");
+   if(!window.JSZip){try{await addScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js")}catch(primary){await addScript("https://unpkg.com/jszip@3.10.1/dist/jszip.min.js")}}
    const response=await fetch(ZIP_URL,{cache:"no-cache"});
    if(!response.ok) throw new Error("Media ZIP could not be fetched ("+response.status+")");
    const zip=await JSZip.loadAsync(await response.arrayBuffer());
