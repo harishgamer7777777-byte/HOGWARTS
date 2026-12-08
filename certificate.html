@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>House Cup Certificates | Hogwarts</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="certificate">
+<header class="nav"><a href="index.html">✦ HOGWARTS <small>THE GREEN ECONOMY MISSION</small></a><nav><a href="index.html">Home</a><a href="sorting.html">Sorting</a><a href="houses.html">Houses</a><a href="lesson.html">Lesson</a><a href="mission.html">Mission</a><a href="quiz.html">Quiz</a><a href="characters.html">Characters</a><a href="secret.html">Secret Chamber</a><a href="certificate.html" class="active">Certificates</a></nav></header>
+<main class="wrap certificate-page">
+<header class="hero"><div class="eyebrow">HOGWARTS · OFFICIAL AWARDS OFFICE</div><h1>Certificate Creator</h1><p>Create a personalised Hogwarts Green Economy Mission certificate, preview it, and print or save it as a PDF.</p></header>
+<section class="panel certificate-controls">
+<h2>✦ Prepare Your Certificate</h2>
+<form id="certificate-form" class="certificate-form">
+<label>Student name<input id="cert-name" type="text" maxlength="70" placeholder="Enter student's full name" required></label>
+<label>House<select id="cert-house"><option>Gryffindor</option><option>Hufflepuff</option><option>Ravenclaw</option><option>Slytherin</option><option>All Houses</option></select></label>
+<label>Award title<select id="cert-award"><option>Certificate of Achievement</option><option>Certificate of Participation</option><option>House Cup Champion</option><option>Green Innovation Star</option><option>Outstanding Green Mission</option></select></label>
+<label>Achievement / message<input id="cert-message" type="text" maxlength="140" value="For outstanding participation in the Green Economy Mission at Hogwarts."></label>
+<label>Date<input id="cert-date" type="date" required></label>
+<label>Presented by<input id="cert-presenter" type="text" maxlength="70" value="The Hogwarts Faculty"></label>
+<div class="certificate-actions"><button class="btn" type="submit">✨ GENERATE CERTIFICATE</button><button class="btn certificate-print-btn" type="button" id="print-certificate">🖨 PRINT / SAVE PDF</button></div>
+</form>
+<p class="muted certificate-note">Tip: Choose “Save as PDF” in your browser's print destination to keep a digital copy.</p>
+</section>
+<section id="certificate-preview" class="certificate-sheet" aria-live="polite">
+<div class="certificate-border"><div class="certificate-inner">
+<div class="certificate-crest">✦</div><p class="certificate-school">HOGWARTS SCHOOL OF WITCHCRAFT &amp; WIZARDRY</p><p class="certificate-subtitle">THE GREEN ECONOMY MISSION</p>
+<div class="certificate-rule">✧ ━━━━━━━━━ ✧ ━━━━━━━━━ ✧</div>
+<h2 id="preview-award">CERTIFICATE OF ACHIEVEMENT</h2><p class="certificate-presented">This certificate is proudly presented to</p>
+<div id="preview-name" class="certificate-student">Student Name</div>
+<p class="certificate-house">HOUSE OF <span id="preview-house">GRYFFINDOR</span></p>
+<p id="preview-message" class="certificate-message">For outstanding participation in the Green Economy Mission at Hogwarts.</p>
+<div class="certificate-bottom"><div><strong id="preview-date">Date</strong><span>DATE</span></div><div class="certificate-seal">H<br><small>✦</small></div><div><strong id="preview-presenter">The Hogwarts Faculty</strong><span>AUTHORISED BY</span></div></div>
+<p class="certificate-footer">COURAGE · LOYALTY · WISDOM · AMBITION</p>
+</div></div></section>
+</main><footer>HOGWARTS · THE GREEN ECONOMY MISSION</footer>
+<script src="students.js"></script><script src="pages.js"></script>
+<script>
+(()=>{const $=id=>document.getElementById(id);const form=$("certificate-form");const date=$("cert-date");date.value=new Date().toISOString().slice(0,10);const update=()=>{const name=$("cert-name").value.trim();$("preview-name").textContent=name||"Student Name";$("preview-house").textContent=$("cert-house").value.toUpperCase();$("preview-award").textContent=$("cert-award").value.toUpperCase();$("preview-message").textContent=$("cert-message").value.trim()||"For outstanding participation in the Green Economy Mission at Hogwarts.";$("preview-presenter").textContent=$("cert-presenter").value.trim()||"The Hogwarts Faculty";const d=date.value?new Date(date.value+"T12:00:00"):new Date();$("preview-date").textContent=d.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});};form.addEventListener("input",update);form.addEventListener("change",update);form.addEventListener("submit",e=>{e.preventDefault();if(!$("cert-name").value.trim()){ $("cert-name").focus();return;}update();$("certificate-preview").scrollIntoView({behavior:"smooth",block:"center"});});$("print-certificate").addEventListener("click",()=>{if(!$("cert-name").value.trim()){$("cert-name").focus();alert("Please enter the student's name first.");return;}update();window.print();});update();})();
+</script></body></html>
