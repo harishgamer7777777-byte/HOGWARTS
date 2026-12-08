@@ -171,3 +171,15 @@ var activeStudent=null;
 var houseHeads={Gryffindor:"Minerva McGonagall",Hufflepuff:"Pomona Sprout",Ravenclaw:"Filius Flitwick",Slytherin:"Severus Snape"};
 var houseIcons={Gryffindor:"🦁",Hufflepuff:"🦡",Ravenclaw:"🦅",Slytherin:"🐍"};
 $("#restartQuizBtn").addEventListener("click",function(){window.__houseStudentTurns={Gryffindor:[],Hufflepuff:[],Ravenclaw:[],Slytherin:[]};quizComplete=false;});
+
+function renderQuestion(){
+ var heads={Gryffindor:"Minerva McGonagall",Hufflepuff:"Pomona Sprout",Ravenclaw:"Filius Flitwick",Slytherin:"Severus Snape"};
+ var icons={Gryffindor:"🦁",Hufflepuff:"🦡",Ravenclaw:"🦅",Slytherin:"🐍"};
+ window.__houseStudentTurns=window.__houseStudentTurns||{Gryffindor:[],Hufflepuff:[],Ravenclaw:[],Slytherin:[]};
+ if(quizComplete)return;
+ const q=questions[qIndex];answered=false;
+ const eligible=roster.filter(s=>s.house===activeHouse&&!window.__houseStudentTurns[activeHouse].includes(s.id));
+ if(!eligible.length){$("#quizStudentName").textContent="Everyone in "+activeHouse+" has had a turn";$("#quizStudentHouse").textContent="Choose another house or restart the quiz";activeStudent=null;}
+ else{activeStudent=eligible[Math.floor(Math.random()*eligible.length)];window.__houseStudentTurns[activeHouse].push(activeStudent.id);$("#quizStudentName").textContent=activeStudent.name;$("#quizStudentHouse").textContent=activeHouse+" · "+heads[activeHouse];const wheel=$("#quizWheel");wheel.textContent=icons[activeHouse];wheel.classList.remove("spinning");void wheel.offsetWidth;wheel.classList.add("spinning");}
+ $("#quizHouseLabel").textContent=activeHouse+" HOUSE TURN";$("#quizCount").textContent="QUESTION "+(qIndex+1)+" / "+questions.length;$("#quizQuestion").textContent=q.q;$("#quizOptions").innerHTML=q.a.map((a,i)=>'<button class="quiz-option" data-i="'+i+'">'+a+'</button>').join("");$("#quizFeedback").textContent="";$("#nextQuestionBtn").classList.add("hidden");$$(".quiz-option").forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i));
+}
