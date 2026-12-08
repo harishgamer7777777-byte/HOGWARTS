@@ -162,3 +162,27 @@ body[data-page="quiz"]{isolation:isolate;overflow-x:hidden}
 #feedback{font:700 15px/1.5 Cinzel,Georgia,serif;letter-spacing:.4px;color:#ffe7a8;padding:12px 14px;border-radius:14px;background:#e8c87910;border:1px solid #e8c87933}
 body[data-page="quiz"] .wrap,body[data-page="quiz"] .nav,body[data-page="quiz"] footer{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.spell-duel-bg *,.spell-duel-bg:before,.spell-duel-bg:after,.points-burst{animation:none!important}.spell-duel-bg{opacity:.25}}
+
+
+/* Living Hogwarts castle ambience: moonlit towers, floating candles and drifting fog */
+.castle-ambience{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.5}
+.castle-ambience:before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(0deg,#030806 0%,#08140eaa 58%,transparent 100%),repeating-linear-gradient(90deg,transparent 0 6%,#0a120d 6% 7%,transparent 7% 13%);clip-path:polygon(0 55%,7% 55%,9% 24%,13% 24%,15% 55%,24% 55%,27% 8%,31% 8%,34% 55%,43% 55%,46% 30%,50% 30%,53% 55%,62% 55%,65% 12%,69% 12%,72% 55%,82% 55%,85% 26%,89% 26%,92% 55%,100% 55%,100% 100%,0 100%)}
+.castle-ambience:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 15%,#e9d39a13,transparent 42%),linear-gradient(110deg,transparent 20%,#fff1 50%,transparent 75%);animation:castle-searchlight 19s ease-in-out infinite alternate}
+.castle-moon{position:absolute;right:13%;top:13%;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7d9,#e6c879 48%,#9e793d 72%,transparent 74%);box-shadow:0 0 35px #e8d69a66,0 0 100px #e8d69a22}
+.castle-candles{position:absolute;top:17%;left:0;right:0;display:flex;justify-content:space-around;align-items:center}
+.castle-candles i{font-style:normal;font-size:20px;filter:drop-shadow(0 0 10px #ffdb80);animation:candle-hover 4s ease-in-out infinite}
+.castle-candles i:nth-child(even){animation-delay:-2s;transform:translateY(24px)}
+.castle-mist{position:absolute;left:-20%;right:-20%;bottom:7%;height:28%;background:linear-gradient(90deg,transparent,#d5e4d11a,transparent);filter:blur(22px);animation:mist-drift 22s ease-in-out infinite alternate}
+@keyframes castle-searchlight{to{background-position:100% 0}}
+@keyframes candle-hover{0%,100%{translate:0 0}50%{translate:0 -17px}}
+@keyframes mist-drift{to{translate:22% 0;opacity:.35}}
+body>.nav,body>.wrap,body>footer{position:relative;z-index:1}
+#home-house-cup{margin:28px 0;padding:28px;border:1px solid #d8b66b99;border-radius:22px;background:linear-gradient(145deg,#ffffff13,#07120ddd);backdrop-filter:blur(20px);box-shadow:0 24px 65px #0008,inset 0 1px #fff2}
+#home-house-cup h2{color:#f0d58e;font:700 28px Cinzel,Georgia,serif;margin:8px 0}
+.cup-champion{color:#f8e7bb}
+.cup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.cup-row{position:relative;overflow:hidden;padding:14px 16px;border:1px solid #d8b66b55;border-radius:13px;background:#ffffff09;display:flex;justify-content:space-between;gap:10px;color:#f5e8c8}
+.cup-row i{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#8c6935,#f5db92);box-shadow:0 0 12px #e5c77e;transition:width .5s}
+.cup-cta{display:inline-block;text-decoration:none;padding:13px 17px}
+@media(max-width:620px){.cup-grid{grid-template-columns:1fr}.castle-moon{width:48px;height:48px;right:8%;top:12%}.castle-candles{top:12%}}
+@media(prefers-reduced-motion:reduce){.castle-ambience *,.castle-ambience:after,.castle-mist,.castle-candles i{animation:none!important}}
