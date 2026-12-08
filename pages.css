@@ -186,3 +186,42 @@ body>.nav,body>.wrap,body>footer{position:relative;z-index:1}
 .cup-cta{display:inline-block;text-decoration:none;padding:13px 17px}
 @media(max-width:620px){.cup-grid{grid-template-columns:1fr}.castle-moon{width:48px;height:48px;right:8%;top:12%}.castle-candles{top:12%}}
 @media(prefers-reduced-motion:reduce){.castle-ambience *,.castle-ambience:after,.castle-mist,.castle-candles i{animation:none!important}}
+
+
+/* Cinematic Sorting Hat ceremony: original magical Great Hall experience */
+body[data-page="sorting"]{overflow-x:hidden}
+body[data-page="sorting"]:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 36%,#d6a94a18,transparent 36%),radial-gradient(ellipse at 50% 100%,#1c69431c,transparent 55%)}
+body[data-page="sorting"] .hero{text-align:center;position:relative}
+body[data-page="sorting"] .hero:after{content:"✦  ✧  ✦";display:block;margin-top:15px;color:#e9c879;letter-spacing:18px;text-shadow:0 0 18px #e9c879;animation:hall-stars 4s ease-in-out infinite}
+body[data-page="sorting"] .panel.sorting-stage{position:relative;overflow:hidden;min-height:360px;border-color:#e5c77e99;background:radial-gradient(ellipse at 50% 38%,#d7aa4c24,transparent 46%),linear-gradient(145deg,#173024ed,#07110deF);box-shadow:0 0 0 1px #fff2,inset 0 0 70px #d6aa4b12,0 28px 90px #0009;transition:all .8s ease}
+.sorting-stage:before,.sorting-stage:after{content:"";position:absolute;pointer-events:none;inset:-30%;background:conic-gradient(from 0deg at 50% 50%,transparent 0deg,#f1d58a0c 8deg,transparent 18deg,#fff2 22deg,transparent 34deg);animation:hall-rays 22s linear infinite}
+.sorting-stage:after{inset:0;background:radial-gradient(circle at 50% 20%,#f6d88d24,transparent 44%),linear-gradient(90deg,#050b08a8,transparent 18%,transparent 82%,#050b08a8);animation:none}
+#hat{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:160px;height:160px;margin:18px auto 24px;border-radius:50%;font-size:104px;line-height:1;filter:drop-shadow(0 12px 18px #0009) drop-shadow(0 0 8px #e6c36d66);transform-origin:50% 75%;animation:hat-idle 4s ease-in-out infinite;transition:filter .5s}
+#hat:before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid #f1d58a44;box-shadow:0 0 30px #e8c87930,inset 0 0 24px #e8c87916;animation:hat-ring 6s linear infinite}
+#hat.sorting-hat-awake{animation:hat-awaken 1.3s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 18px #f3d17b) drop-shadow(0 0 48px #e4b94c)}
+#hat.sorting-hat-thinking{animation:hat-thinking 1.15s ease-in-out infinite;filter:drop-shadow(0 0 22px #ffe5a3) drop-shadow(0 0 60px #e6b94c)}
+#hat.sorting-hat-final{animation:hat-final 1.5s ease both;filter:drop-shadow(0 0 28px #ffe7a3) drop-shadow(0 0 80px #e9c46c)}
+#sortline{position:relative;z-index:2;min-height:34px;color:#f5e5bd;font:600 16px/1.7 Cinzel,Georgia,serif;text-shadow:0 0 18px #e9c87955}
+.ceremony-line-in{animation:ceremony-text-in .8s cubic-bezier(.2,.8,.2,1) both}
+#sort.btn{position:relative;z-index:3;border:1px solid #f3d58b;background:linear-gradient(120deg,#8d6932,#f2d78d,#98733b);color:#172219;box-shadow:0 0 20px #d9b65a44,0 8px 24px #0007;letter-spacing:2px;transition:transform .25s,box-shadow .25s}
+#sort.btn:hover:not(:disabled){transform:translateY(-4px) scale(1.04);box-shadow:0 0 32px #e7c66d88,0 14px 32px #0008}
+#sort.btn:disabled{opacity:.9;cursor:default}
+.house-reveal{position:relative;overflow:hidden;margin:28px 0;border:1px solid #d6b76f88;background:linear-gradient(145deg,#ffffff0e,#0b1c14ed);backdrop-filter:blur(18px);opacity:0;transform:translateY(55px) scale(.96);filter:blur(8px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1),filter .9s ease;transition-delay:var(--house-delay)}
+.house-reveal-active{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+.house-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#f3d78f;font:700 clamp(22px,4vw,32px) Cinzel,Georgia,serif;text-shadow:0 0 18px #e4c16b55}
+.house-banner em{margin-left:auto;font:600 9px Cinzel,Georgia,serif;letter-spacing:2px;color:#d9c69b88}
+.house-head{color:#f3e5c5;margin:14px 0 20px}
+.house-reveal .student{animation:student-arrive .7s both;animation-delay:calc(var(--house-delay) + 120ms)}
+body[data-page="sorting"] .student{transition:transform .35s,box-shadow .35s,border-color .35s}
+body[data-page="sorting"] .student:hover{transform:translateY(-9px) scale(1.035);box-shadow:0 18px 40px #0008,0 0 22px #e3c16c33;border-color:#f2d68d}
+@keyframes hat-idle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+@keyframes hat-awaken{0%{transform:translateY(22px) rotate(-18deg) scale(.65);opacity:.4}55%{transform:translateY(-14px) rotate(8deg) scale(1.13);opacity:1}100%{transform:translateY(0) rotate(0) scale(1)}}
+@keyframes hat-thinking{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-13px) scale(1.05)}}
+@keyframes hat-final{0%{transform:scale(1) rotate(0)}45%{transform:scale(1.25) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes hat-ring{to{transform:rotate(360deg)}}
+@keyframes hall-rays{to{transform:rotate(360deg)}}
+@keyframes hall-stars{0%,100%{opacity:.45;filter:blur(.3px)}50%{opacity:1;filter:blur(0);text-shadow:0 0 24px #f4d98b}}
+@keyframes ceremony-text-in{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes student-arrive{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:640px){#hat{width:130px;height:130px;font-size:82px}.house-banner em{width:100%;margin-left:0}.sorting-stage{padding:18px!important}}
+@media(prefers-reduced-motion:reduce){#hat,.sorting-stage:before,.house-reveal,.house-reveal .student,body[data-page="sorting"] .hero:after{animation:none!important;transition:none!important}.house-reveal{opacity:1;transform:none;filter:none}}
