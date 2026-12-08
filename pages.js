@@ -219,7 +219,28 @@ function startQuestion(){
 function prepareNextRound(){
  qi++;selectedHouse=-1;selectedStudent=null;
  $("#quizpanel").classList.add("hidden");
- if(qi>=questions.length){$("#manual-quiz-wheel").classList.add("hidden");$("#finish").classList.remove("hidden");const max=Math.max(...score),w=hs.filter((h,i)=>score[i]===max);$("#winner").textContent=w.join(" & ")+" "+(w.length===1?"wins":"share")+" the House Cup!";window.hogwartsFinalScores=[...score];$("#finalscores").innerHTML=hs.map((h,i)=>"<span class=\"final-house-score\">"+icons[i]+" "+h+" <b>"+score[i]+" points</b></span>").join("");window.hogwartsSpeakHouseCup?.(score,hs,icons);window.hogwartsInstallNox?.();return}
+ if(qi>=questions.length){
+  clearInterval(timerInterval);
+  $("#manual-quiz-wheel").classList.add("hidden");
+  const finish=$("#finish");
+  finish.classList.remove("hidden","reveal-on-scroll","slide-out");
+  finish.classList.add("is-visible");
+  finish.style.display="block";
+  const max=Math.max(...score),w=hs.filter((h,i)=>score[i]===max);
+  const winnerText=max===0?"The House Cup awaits its first points!":w.join(" & ")+" "+(w.length===1?"wins":"share")+" the House Cup with "+max+" points!";
+  $("#winner").textContent=winnerText;
+  window.hogwartsFinalScores=[...score];
+  $("#finalscores").innerHTML=hs.map((h,i)=>"<span class=\\"final-house-score\\">"+icons[i]+" "+h+" <b>"+score[i]+" points</b></span>").join("");
+  if(!finish.querySelector("#hogwarts-house-cup-replay")){
+   const replay=document.createElement("button");replay.type="button";replay.id="hogwarts-house-cup-replay";replay.className="btn";replay.textContent="🔊 HEAR THE HOUSE CUP RESULTS";
+   replay.addEventListener("click",()=>window.hogwartsSpeakHouseCup?.(window.hogwartsFinalScores,hs,icons));
+   $("#finalscores").after(replay);
+  }
+  window.hogwartsInstallNox?.();
+  requestAnimationFrame(()=>finish.scrollIntoView({behavior:"smooth",block:"center"}));
+  setTimeout(()=>window.hogwartsSpeakHouseCup?.(score,hs,icons),700);
+  return
+ }
  $("#house-hint").textContent="Spin to choose a house";
  $("#student-hint").textContent="Choose a house first";
  $("#spin-student").disabled=true;
