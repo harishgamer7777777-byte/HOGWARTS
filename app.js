@@ -165,3 +165,9 @@ function renderQuestion(){
  $("#quizHouseLabel").textContent=activeHouse+" HOUSE TURN";$("#quizCount").textContent="QUESTION "+(qIndex+1)+" / "+questions.length;$("#quizQuestion").textContent=q.q;$("#quizOptions").innerHTML=q.a.map((a,i)=>'<button class="quiz-option" data-i="'+i+'">'+a+'</button>').join("");$("#quizFeedback").textContent="";$("#nextQuestionBtn").classList.add("hidden");$$(".quiz-option").forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i));
 }
 function makeStudentPortraits(){}
+
+var quizComplete=false;
+var activeStudent=null;
+var houseHeads={Gryffindor:"Minerva McGonagall",Hufflepuff:"Pomona Sprout",Ravenclaw:"Filius Flitwick",Slytherin:"Severus Snape"};
+var houseIcons={Gryffindor:"🦁",Hufflepuff:"🦡",Ravenclaw:"🦅",Slytherin:"🐍"};
+$("#restartQuizBtn").addEventListener("click",function(){window.__houseStudentTurns={Gryffindor:[],Hufflepuff:[],Ravenclaw:[],Slytherin:[]};quizComplete=false;});
