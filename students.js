@@ -1,4 +1,4 @@
-/* Verified from the Grade IX E class roster photo. Excluded at the user's request: Harish Pandiyan, Danistan, Sarvesh and Nagulvarshan. Individual faces are not matched to names. */
+/* 24 verified Grade IX E names; equally distributed: 6 per house. Individual avatars are illustrative, not likenesses. */
 window.HOGWARTS_STUDENTS = [
   {
     "id": 1,
@@ -10,13 +10,13 @@ window.HOGWARTS_STUDENTS = [
     "id": 2,
     "name": "Saai Sundar V",
     "photo": "",
-    "house": "Hufflepuff"
+    "house": "Gryffindor"
   },
   {
     "id": 3,
     "name": "Vishnu G",
     "photo": "",
-    "house": "Slytherin"
+    "house": "Gryffindor"
   },
   {
     "id": 4,
@@ -28,25 +28,25 @@ window.HOGWARTS_STUDENTS = [
     "id": 5,
     "name": "Sanjeev S",
     "photo": "",
-    "house": "Hufflepuff"
+    "house": "Gryffindor"
   },
   {
     "id": 6,
     "name": "Santhosh Kumar A",
     "photo": "",
-    "house": "Ravenclaw"
+    "house": "Gryffindor"
   },
   {
     "id": 7,
     "name": "Kaviya Saravanan",
     "photo": "",
-    "house": "Slytherin"
+    "house": "Hufflepuff"
   },
   {
     "id": 8,
     "name": "Kaviyazhini N",
     "photo": "",
-    "house": "Gryffindor"
+    "house": "Hufflepuff"
   },
   {
     "id": 9,
@@ -58,25 +58,25 @@ window.HOGWARTS_STUDENTS = [
     "id": 10,
     "name": "Gurudharani P",
     "photo": "",
-    "house": "Ravenclaw"
+    "house": "Hufflepuff"
   },
   {
     "id": 11,
     "name": "Sanju Shree M R",
     "photo": "",
-    "house": "Slytherin"
+    "house": "Hufflepuff"
   },
   {
     "id": 12,
     "name": "Thanvanthrika K",
     "photo": "",
-    "house": "Gryffindor"
+    "house": "Hufflepuff"
   },
   {
     "id": 13,
     "name": "Raksitha M",
     "photo": "",
-    "house": "Hufflepuff"
+    "house": "Ravenclaw"
   },
   {
     "id": 14,
@@ -88,19 +88,19 @@ window.HOGWARTS_STUDENTS = [
     "id": 15,
     "name": "Prajna M",
     "photo": "",
-    "house": "Slytherin"
+    "house": "Ravenclaw"
   },
   {
     "id": 16,
     "name": "Vedhika P",
     "photo": "",
-    "house": "Gryffindor"
+    "house": "Ravenclaw"
   },
   {
     "id": 17,
     "name": "Yugadhithyan T",
     "photo": "",
-    "house": "Hufflepuff"
+    "house": "Ravenclaw"
   },
   {
     "id": 18,
@@ -118,19 +118,19 @@ window.HOGWARTS_STUDENTS = [
     "id": 20,
     "name": "Lakshan Dev B",
     "photo": "",
-    "house": "Gryffindor"
+    "house": "Slytherin"
   },
   {
     "id": 21,
     "name": "Shadana B",
     "photo": "",
-    "house": "Hufflepuff"
+    "house": "Slytherin"
   },
   {
     "id": 22,
     "name": "Thejasai M S",
     "photo": "",
-    "house": "Ravenclaw"
+    "house": "Slytherin"
   },
   {
     "id": 23,
@@ -142,6 +142,6 @@ window.HOGWARTS_STUDENTS = [
     "id": 24,
     "name": "Vigneshwaran K.A",
     "photo": "",
-    "house": "Gryffindor"
+    "house": "Slytherin"
   }
 ];
