@@ -114,3 +114,15 @@ body:after{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;ba
 .wheel-shell{animation:wheel-aura 3s ease-in-out infinite}
 @media(max-width:700px){.wheel-stage{padding:20px 12px}.wheel-shell{width:min(76vw,270px)}.quiz-wheel-stage{margin-left:0;margin-right:0}}
 @media(prefers-reduced-motion:reduce){.student-wheel{transition:none}.wheel-shell{animation:none}}
+
+
+/* Manual two-stage roulette controls */
+.wheel-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:100%}
+.wheel-column{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.wheel-column h3{font-size:14px;text-align:center}
+.wheel-column .wheel-shell{width:min(28vw,245px)}
+.wheel-column .btn{min-width:170px}
+.wheel-note{color:#d9c99f;text-align:center;font:11px Cinzel,Georgia,serif;letter-spacing:.5px}
+.answer-timer{display:inline-block;padding:8px 14px;border:1px solid #d8b66b77;border-radius:999px;background:#ffffff0c;color:#f4d995;font:12px Cinzel,Georgia,serif}
+#spin-house:disabled,#spin-student:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.4)}
+@media(max-width:650px){.wheel-columns{grid-template-columns:1fr}.wheel-column .wheel-shell{width:min(68vw,250px)}}
