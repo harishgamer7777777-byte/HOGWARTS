@@ -69,15 +69,25 @@ function makeQuizWheel(){
  $("#quizpanel").before(stage);
  const houseWheel=$("#house-wheel"),studentWheel=$("#student-wheel-quiz");
  houseWheel.style.background="conic-gradient("+hs.map((h,i)=>wheelColors[i]+" "+(i*25)+"% "+((i+1)*25)+"%").join(",")+")";
+ addWheelLabels(houseWheel,hs);
  return {stage,houseWheel,studentWheel};
 }
 let wheels;
+function addWheelLabels(wheel,labels){
+ let layer=wheel.querySelector(".wheel-label-layer");
+ if(!layer){layer=document.createElement("div");layer.className="wheel-label-layer";wheel.appendChild(layer)}
+ layer.innerHTML=labels.map((label,i)=>{
+  const angle=(i+.5)*(360/labels.length)-90;
+  return '<span class="wheel-segment-label" style="transform:translate(-50%,-50%) rotate('+angle+'deg) translateY(-'+(labels.length>8?'82px':'78px')+') rotate('+(-angle)+'deg)">'+label+'</span>';
+ }).join("");
+}
 function updateStudentWheel(){
  const remaining=available.filter(s=>s.house===hs[selectedHouse]);
  const colors=["#c39a54","#315c43","#8e5b3e","#425a83"];
  wheels.studentWheel.style.background=remaining.length
  ? "conic-gradient("+remaining.map((s,i)=>colors[i%4]+" "+(i*100/remaining.length)+"% "+((i+1)*100/remaining.length)+"%").join(",")+")"
  : "conic-gradient(#26352b 0% 100%)";
+ addWheelLabels(wheels.studentWheel,remaining.map(s=>s.name));
  $("#spin-student").disabled=!remaining.length;
  $("#student-hint").textContent=remaining.length?remaining.length+" students remain in "+hs[selectedHouse]:"No students remain in this house";
 }
@@ -163,7 +173,7 @@ if(document.body.dataset.page==="quiz"){
  reveal();
  const watch=new MutationObserver(()=>reveal());watch.observe(document.body,{childList:true,subtree:true});
  const animateChange=el=>{if(!el||reduce)return;el.classList.remove("slide-in");el.classList.add("slide-out");requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove("slide-out");el.classList.add("slide-in")}))};
- ["#slide","#question","#quizpanel","#ca"].forEach(sel=>{const el=document.querySelector(sel);if(el)new MutationObserver(()=>animateChange(el)).observe(el,{childList:true,subtree:true,characterData:true})});
+ ["#slide","#ca"].forEach(sel=>{const el=document.querySelector(sel);if(el)new MutationObserver(()=>animateChange(el)).observe(el,{childList:true,subtree:true,characterData:true})});
  if(!reduce){document.addEventListener("click",e=>{const b=e.target.closest(".btn,.nav a");if(!b)return;const r=b.getBoundingClientRect();for(let i=0;i<5;i++){const p=document.createElement("i");p.className="sparkle";p.style.left=(e.clientX||r.left+r.width/2)+"px";p.style.top=(e.clientY||r.top+r.height/2)+"px";p.style.setProperty("--dx",(Math.random()*70-35)+"px");p.style.setProperty("--dy",(Math.random()*-70-12)+"px");document.body.appendChild(p);setTimeout(()=>p.remove(),800)}},{passive:true})}
 })();
 
