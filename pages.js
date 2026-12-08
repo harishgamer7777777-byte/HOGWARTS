@@ -29,19 +29,121 @@ if(document.body.dataset.page==="mission"){
  $("#summon")?.addEventListener("click",spin);
  $("#again")?.addEventListener("click",()=>{$("#ca").classList.add("hidden");$("#summon").classList.remove("hidden");$("#again").classList.add("hidden");stage.hint.textContent="Spin to summon your next champion"});
 }
-const questions=[["What is a main aim of a Green Economy?",["Increase waste","Improve well-being while reducing environmental risks","Use resources without limits"],1],["Which is renewable energy?",["Coal","Diesel","Wind"],2],["Which action supports resource efficiency?",["Repair and reuse","Throw reusable items away","Keep taps running"],0],["Which is a green job?",["Illegal dumping","Solar-panel technician","Wildlife trafficking"],1],["Which skill helps green careers?",["Avoid teamwork","Refuse to learn","Problem-solving"],2],["What conserves water?",["Fix leaking taps","Leave taps open","Wash with a running hose"],0],["Recycling helps to…",["Increase landfill waste","Reduce demand for raw materials","Pollute rivers"],1],["Why are communication skills useful?",["They prevent cooperation","They help teams share ideas","They replace all technical skills"],1],["Sustainable development means…",["Meet today's needs while protecting future generations","Use resources quickly","Stop innovation"],0],["Composting turns organic waste into…",["Plastic","Nutrient-rich material","Metal"],1],["Which lowers emissions per passenger?",["Driving alone","Taking a shared bus","Using a larger car"],1],["Energy efficiency means…",["Same service with less energy","Leave devices on","Use more fuel"],0],["Which material is commonly recyclable?",["Clean aluminium cans","Food scraps in plastic","Used tissues"],0],["Why protect biodiversity?",["Healthy ecosystems are more resilient","It stops plant growth","Clean water is unnecessary"],0],["Which is a circular-economy action?",["Repair a broken chair","Throw away a repairable phone","Buy single-use items"],0],["A carbon footprint measures…",["Greenhouse-gas emissions linked to an activity","Shoe size","Rainfall"],0],["What is rainwater harvesting?",["Collect and store rainwater","Pump seawater into rivers","Pour water into drains"],0],["Which job supports clean energy?",["Wind-turbine technician","Illegal wildlife trader","Coal-waste dumper"],0],["Why are green skills important?",["They help solve environmental challenges at work","They remove learning","They only apply to gardeners"],0],["How should old batteries be handled?",["Put in food waste","Use an approved collection point","Throw into a river"],1],["Which practice protects soil?",["Plant cover crops and trees","Remove all vegetation","Dump chemicals"],0],["What reduces food waste?",["Plan meals and store food properly","Buy more than needed","Throw leftovers away"],0],["What does 3R stand for?",["Read, Record, Repeat","Reduce, Reuse, Recycle","Remove, Replace, Return"],1],["Which is clean transport?",["Electric public transit","An idling car","Open burning"],0]];let qi=0,score=[0,0,0,0],turns=[[],[],[],[]],answered=false;function board(){if($("#board"))$("#board").innerHTML=hs.map((h,i)=>'<p>'+icons[i]+' '+h+' <b style="float:right">'+score[i]+' pts</b></p>').join("")}
-let quizWheel;
-function render(){
- let h=qi%4,eligible=roster.filter(s=>s.house===hs[h]&&!turns[h].includes(s.id)),st=eligible[Math.floor(Math.random()*eligible.length)];
- if(st)turns[h].push(st.id);let q=questions[qi];answered=false;
- $("#qnum").textContent='QUESTION '+(qi+1)+' / 24';$("#qh").textContent=icons[h]+' '+hs[h]+' · '+heads[h];
- $("#qstudent").textContent=st?st.name:'House team';$("#question").textContent=q[0];
+const questions=[
+["What is a main aim of a Green Economy?",["Increase waste","Improve well-being while reducing environmental risks","Use resources without limits"],1],
+["Which is renewable energy?",["Coal","Diesel","Wind"],2],
+["Which action supports resource efficiency?",["Repair and reuse","Throw reusable items away","Keep taps running"],0],
+["Which is a green job?",["Illegal dumping","Solar-panel technician","Wildlife trafficking"],1],
+["Which skill helps green careers?",["Avoid teamwork","Refuse to learn","Problem-solving"],2],
+["What conserves water?",["Fix leaking taps","Leave taps open","Wash with a running hose"],0],
+["Recycling helps to…",["Increase landfill waste","Reduce demand for raw materials","Pollute rivers"],1],
+["Why are communication skills useful?",["They prevent cooperation","They help teams share ideas","They replace all technical skills"],1],
+["Sustainable development means…",["Meet today's needs while protecting future generations","Use resources quickly","Stop innovation"],0],
+["Composting turns organic waste into…",["Plastic","Nutrient-rich material","Metal"],1],
+["Which lowers emissions per passenger?",["Driving alone","Taking a shared bus","Using a larger car"],1],
+["Energy efficiency means…",["Same service with less energy","Leave devices on","Use more fuel"],0],
+["Which material is commonly recyclable?",["Clean aluminium cans","Food scraps in plastic","Used tissues"],0],
+["Why protect biodiversity?",["Healthy ecosystems are more resilient","It stops plant growth","Clean water is unnecessary"],0],
+["Which is a circular-economy action?",["Repair a broken chair","Throw away a repairable phone","Buy single-use items"],0],
+["A carbon footprint measures…",["Greenhouse-gas emissions linked to an activity","Shoe size","Rainfall"],0],
+["What is rainwater harvesting?",["Collect and store rainwater","Pump seawater into rivers","Pour water into drains"],0],
+["Which job supports clean energy?",["Wind-turbine technician","Illegal wildlife trader","Coal-waste dumper"],0],
+["Why are green skills important?",["They help solve environmental challenges at work","They remove learning","They only apply to gardeners"],0],
+["How should old batteries be handled?",["Put in food waste","Use an approved collection point","Throw into a river"],1],
+["Which practice protects soil?",["Plant cover crops and trees","Remove all vegetation","Dump chemicals"],0],
+["What reduces food waste?",["Plan meals and store food properly","Buy more than needed","Throw leftovers away"],0],
+["What does 3R stand for?",["Read, Record, Repeat","Reduce, Reuse, Recycle","Remove, Replace, Return"],1],
+["Which is clean transport?",["Electric public transit","An idling car","Open burning"],0]
+];
+let qi=0,score=[0,0,0,0],available=[...roster],selectedHouse=-1,selectedStudent=null,answered=false,timerStart=0,timerInterval=null;
+const wheelColors=["#6b2528","#b58b42","#243d67","#24513c"];
+function board(){if($("#board"))$("#board").innerHTML=hs.map((h,i)=>'<p>'+icons[i]+' '+h+' <b style="float:right">'+score[i]+' pts</b></p>').join("")}
+function makeQuizWheel(){
+ const stage=document.createElement("section");stage.id="manual-quiz-wheel";stage.className="wheel-stage glass-panel";
+ stage.innerHTML='<div class="wheel-title">THE FOUR-HOUSE CHALLENGE</div><div class="wheel-columns"><div class="wheel-column"><h3>1 · Choose a house</h3><div class="wheel-pointer">▼</div><div class="wheel-shell"><div class="student-wheel" id="house-wheel"></div><div class="wheel-center">✦</div></div><button class="btn" id="spin-house">SPIN HOUSE</button><p class="wheel-hint" id="house-hint">Spin to choose a house</p></div><div class="wheel-column"><h3>2 · Choose a student</h3><div class="wheel-pointer">▼</div><div class="wheel-shell"><div class="student-wheel" id="student-wheel-quiz"></div><div class="wheel-center">✦</div></div><button class="btn" id="spin-student" disabled>SPIN STUDENT</button><p class="wheel-hint" id="student-hint">Choose a house first</p></div></div><p class="wheel-note">Each student can be selected only once per game. Selected students leave the wheel.</p>';
+ $("#quizpanel").before(stage);
+ const houseWheel=$("#house-wheel"),studentWheel=$("#student-wheel-quiz");
+ houseWheel.style.background="conic-gradient("+hs.map((h,i)=>wheelColors[i]+" "+(i*25)+"% "+((i+1)*25)+"%").join(",")+")";
+ return {stage,houseWheel,studentWheel};
+}
+let wheels;
+function updateStudentWheel(){
+ const remaining=available.filter(s=>s.house===hs[selectedHouse]);
+ const colors=["#c39a54","#315c43","#8e5b3e","#425a83"];
+ wheels.studentWheel.style.background=remaining.length
+ ? "conic-gradient("+remaining.map((s,i)=>colors[i%4]+" "+(i*100/remaining.length)+"% "+((i+1)*100/remaining.length)+"%").join(",")+")"
+ : "conic-gradient(#26352b 0% 100%)";
+ $("#spin-student").disabled=!remaining.length;
+ $("#student-hint").textContent=remaining.length?remaining.length+" students remain in "+hs[selectedHouse]:"No students remain in this house";
+}
+function spinTo(wheel,index,count,duration=4200){
+ const slice=360/count,rotation=360*5+(360-(index*slice+slice/2));
+ wheel.style.transition="none";wheel.style.transform="rotate(0deg)";
+ void wheel.offsetWidth;wheel.style.transition="transform "+duration+"ms cubic-bezier(.08,.78,.12,1)";
+ wheel.style.transform="rotate("+rotation+"deg)";
+ return new Promise(resolve=>setTimeout(resolve,duration+100));
+}
+function startQuestion(){
+ const q=questions[qi];answered=false;
+ $("#qnum").textContent="QUESTION "+(qi+1)+" / 24";
+ $("#qh").textContent=icons[selectedHouse]+" "+hs[selectedHouse]+" · "+heads[selectedHouse];
+ $("#qstudent").textContent=selectedStudent.name;
+ $("#question").textContent=q[0];
  $("#options").innerHTML=q[1].map((a,i)=>'<button class="option" data-i="'+i+'">'+a+'</button>').join("");
  $("#feedback").textContent="";$("#nextq").classList.add("hidden");
- if(quizWheel){quizWheel.hint.textContent="✨ "+(st?st.name:"House champion")+" selected";quizWheel.wheel.style.transform="rotate("+(360*5+((st?st.id:qi)-1)*15+7.5)+"deg)"}
- $("#options").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let n=+b.dataset.i;$("#options").querySelectorAll("button").forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add("correct");if(j===n&&n!==q[2])x.classList.add("wrong")});if(n===q[2]){score[h]+=10;$("#feedback").textContent='Correct! 10 points to '+hs[h]}else $("#feedback").textContent='Not quite. Correct answer: '+q[1][q[2]];board();$("#nextq").classList.remove("hidden")})
+ $("#quizpanel").classList.remove("hidden");
+ timerStart=Date.now();clearInterval(timerInterval);
+ const timer=$("#answer-timer");timer.textContent="⏳ 20 seconds";
+ timerInterval=setInterval(()=>{const left=Math.max(0,20-Math.floor((Date.now()-timerStart)/1000));timer.textContent="⏳ "+left+" seconds";if(left===0){clearInterval(timerInterval);if(!answered){answered=true;$("#options").querySelectorAll("button").forEach(b=>b.disabled=true);$("#feedback").textContent="Time's up! No points this round.";$("#nextq").classList.remove("hidden")}}},250);
+ $("#options").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  if(answered)return;answered=true;clearInterval(timerInterval);
+  const n=Number(b.dataset.i),elapsed=(Date.now()-timerStart)/1000,points=n===q[2]?Math.max(10,100-Math.floor(elapsed*5)):0;
+  $("#options").querySelectorAll("button").forEach((x,k)=>{x.disabled=true;if(k===q[2])x.classList.add("correct");if(k===n&&n!==q[2])x.classList.add("wrong")});
+  if(points){score[selectedHouse]+=points;$("#feedback").textContent="Correct in "+elapsed.toFixed(1)+"s! +"+points+" points to "+hs[selectedHouse]+"."}
+  else $("#feedback").textContent="Not quite! The correct answer is: "+q[1][q[2]]+". +0 points.";
+  board();$("#nextq").classList.remove("hidden");
+ });
 }
-$("#nextq")?.addEventListener("click",()=>{qi++;if(qi===24){$("#quizpanel").classList.add("hidden");$("#finish").classList.remove("hidden");let m=Math.max(...score),w=hs.filter((h,i)=>score[i]===m);$("#winner").textContent=w.join(" & ")+' '+(w.length===1?'wins':'share')+' the House Cup!';$("#finalscores").textContent=hs.map((h,i)=>h+': '+score[i]+' points').join(' · ')}else render()});$("#restart")?.addEventListener("click",()=>{qi=0;score=[0,0,0,0];turns=[[],[],[],[]];$("#finish").classList.add("hidden");$("#quizpanel").classList.remove("hidden");board();render()});if(document.body.dataset.page==="quiz"){const stage=document.createElement("section");stage.className="wheel-stage glass-panel quiz-wheel-stage";stage.innerHTML='<div class="wheel-title">THE HOUSE CHAMPION WHEEL</div><div class="wheel-pointer">▼</div><div class="wheel-shell"><div class="student-wheel" id="quiz-student-wheel"></div><div class="wheel-center">✦</div></div><p class="wheel-hint" id="quiz-wheel-hint">The next house champion awaits…</p>';$("#quizpanel").before(stage);quizWheel={wheel:stage.querySelector("#quiz-student-wheel"),hint:stage.querySelector("#quiz-wheel-hint")};const colors=["#6f2525","#b58b42","#243d67","#24513c"];quizWheel.wheel.style.background="conic-gradient("+roster.map((s,i)=>colors[i%4]+" "+(i*100/roster.length)+"% "+((i+1)*100/roster.length)+"%").join(",")+")";board();render()}
+function prepareNextRound(){
+ qi++;selectedHouse=-1;selectedStudent=null;
+ $("#quizpanel").classList.add("hidden");
+ if(qi>=questions.length){$("#manual-quiz-wheel").classList.add("hidden");$("#finish").classList.remove("hidden");const max=Math.max(...score),w=hs.filter((h,i)=>score[i]===max);$("#winner").textContent=w.join(" & ")+" "+(w.length===1?"wins":"share")+" the House Cup!";$("#finalscores").textContent=hs.map((h,i)=>h+": "+score[i]+" points").join(" · ");return}
+ $("#house-hint").textContent="Spin to choose a house";
+ $("#student-hint").textContent="Choose a house first";
+ $("#spin-student").disabled=true;
+ $("#spin-house").disabled=false;
+ $("#spin-house").textContent="SPIN HOUSE";
+}
+if(document.body.dataset.page==="quiz"){
+ wheels=makeQuizWheel();board();
+ $("#spin-house").addEventListener("click",async()=>{
+  const eligible=hs.map((h,i)=>({h,i,count:available.filter(s=>s.house===h).length})).filter(x=>x.count>0);
+  if(!eligible.length)return;
+  $("#spin-house").disabled=true;$("#house-hint").textContent="The houses are turning…";
+  const chosen=eligible[Math.floor(Math.random()*eligible.length)];
+  const idx=hs.findIndex(h=>h===chosen.h);
+  await spinTo(wheels.houseWheel,idx,4);
+  selectedHouse=idx;$("#house-hint").textContent=icons[idx]+" "+hs[idx]+" has been chosen!";
+  updateStudentWheel();$("#spin-student").disabled=false;
+ });
+ $("#spin-student").addEventListener("click",async()=>{
+  if(selectedHouse<0)return;
+  const candidates=available.filter(s=>s.house===hs[selectedHouse]);if(!candidates.length)return;
+  $("#spin-student").disabled=true;$("#student-hint").textContent="Selecting a student…";
+  const chosenIndex=Math.floor(Math.random()*candidates.length),student=candidates[chosenIndex];
+  await spinTo(wheels.studentWheel,chosenIndex,candidates.length);
+  selectedStudent=student;available=available.filter(s=>s.id!==student.id);
+  $("#student-hint").textContent="✨ "+student.name+" selected — removed from future spins";
+  updateStudentWheel();startQuestion();
+ });
+ $("#nextq").addEventListener("click",prepareNextRound);
+ $("#restart").addEventListener("click",()=>{
+  qi=0;score=[0,0,0,0];available=[...roster];selectedHouse=-1;selectedStudent=null;clearInterval(timerInterval);
+  $("#finish").classList.add("hidden");$("#manual-quiz-wheel").classList.remove("hidden");$("#quizpanel").classList.add("hidden");
+  $("#house-hint").textContent="Spin to choose a house";$("#student-hint").textContent="Choose a house first";
+  $("#spin-house").disabled=false;$("#spin-student").disabled=true;board();
+ });
+}
 
 /* Smooth interaction layer: page reveals, active navigation, micro-sparkles */
 (()=>{
