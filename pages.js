@@ -25,3 +25,13 @@ $("#nextq")?.addEventListener("click",()=>{qi++;if(qi===24){$("#quizpanel").clas
  ["#slide","#question","#quizpanel","#ca"].forEach(sel=>{const el=document.querySelector(sel);if(el)new MutationObserver(()=>animateChange(el)).observe(el,{childList:true,subtree:true,characterData:true})});
  if(!reduce){document.addEventListener("click",e=>{const b=e.target.closest(".btn,.nav a");if(!b)return;const r=b.getBoundingClientRect();for(let i=0;i<5;i++){const p=document.createElement("i");p.className="sparkle";p.style.left=(e.clientX||r.left+r.width/2)+"px";p.style.top=(e.clientY||r.top+r.height/2)+"px";p.style.setProperty("--dx",(Math.random()*70-35)+"px");p.style.setProperty("--dy",(Math.random()*-70-12)+"px");document.body.appendChild(p);setTimeout(()=>p.remove(),800)}},{passive:true})}
 })();
+
+/* Cinematic scroll progress and subtle magical cursor */
+(()=>{const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const bar=document.createElement("div");bar.id="scroll-progress";document.body.appendChild(bar);
+ const progress=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"};
+ progress();addEventListener("scroll",progress,{passive:true});addEventListener("resize",progress);
+ if(!reduce&&matchMedia("(pointer:fine)").matches){const dot=document.createElement("i");dot.className="magic-cursor";document.body.appendChild(dot);let x=innerWidth/2,y=innerHeight/2,tx=x,ty=y;
+ addEventListener("pointermove",e=>{tx=e.clientX;ty=e.clientY},{passive:true});
+ const move=()=>{x+=(tx-x)*.22;y+=(ty-y)*.22;dot.style.transform="translate3d("+(x-3)+"px,"+(y-3)+"px,0)";requestAnimationFrame(move)};requestAnimationFrame(move)}
+})();
