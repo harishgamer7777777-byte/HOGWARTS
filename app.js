@@ -229,7 +229,25 @@ if(musicButton){musicButton.innerHTML='♫ <span>Play theme music</span>';musicB
 
 
 /* Final classroom flow fixes: six students per house receive a quiz turn. */
-questions.push(...questions.slice(), ...questions.slice());
+
+questions.push(
+{q:"Which choice best describes sustainable development?",a:["Meeting today's needs while protecting future generations","Using every resource as quickly as possible","Stopping all innovation"],c:0},
+{q:"What is composting?",a:["Burning plastic waste","Turning organic waste into nutrient-rich material","Mixing batteries with food waste"],c:1},
+{q:"Which transport choice usually creates fewer emissions per person?",a:["Driving alone for every trip","Taking a shared bus","Using an extra-large vehicle"],c:1},
+{q:"What does energy efficiency mean?",a:["Getting the same service with less energy","Leaving devices on all day","Using more fuel for the same task"],c:0},
+{q:"Which material is commonly recyclable?",a:["Clean aluminium cans","Mixed food scraps in plastic bags","Used tissues"],c:0},
+{q:"Why should we protect biodiversity?",a:["It makes ecosystems more resilient","It reduces all plant growth","It makes clean water unnecessary"],c:0},
+{q:"Which is an example of a circular-economy action?",a:["Repairing a broken chair","Throwing away a repairable phone","Buying single-use items daily"],c:0},
+{q:"What is a carbon footprint?",a:["The total greenhouse-gas emissions linked to an activity","The size of a shoe","The amount of rainfall in a year"],c:0},
+{q:"Which action helps save electricity at school?",a:["Switching off unused lights","Keeping every screen on overnight","Opening the fridge repeatedly"],c:0},
+{q:"What is rainwater harvesting?",a:["Collecting and storing rain for later use","Pumping seawater into rivers","Pouring clean water into drains"],c:0},
+{q:"Which job supports clean energy?",a:["Wind-turbine technician","Illegal wildlife trader","Coal-waste dumper"],c:0},
+{q:"Why are green skills important?",a:["They help people solve environmental challenges at work","They remove the need to learn","They only apply to gardeners"],c:0},
+{q:"What should you do with an old battery?",a:["Put it in a regular food bin","Take it to an approved battery collection point","Throw it into a river"],c:1},
+{q:"Which practice protects soil?",a:["Planting cover crops and trees","Removing all vegetation","Dumping chemicals on land"],c:0},
+{q:"What is one benefit of public transport?",a:["It can reduce traffic and emissions per passenger","It always uses more road space per person","It makes walking impossible"],c:0},
+{q:"Which habit reduces food waste?",a:["Planning meals and storing food properly","Buying more than needed","Throwing leftovers away immediately"],c:0}
+);
 function nextQuiz(){
  qIndex++;
  if(qIndex>=questions.length){
