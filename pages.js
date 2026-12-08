@@ -19,14 +19,16 @@ const slides=[["🌱","What is a Green Economy?","A Green Economy improves human
 let si=0;function slide(){if(!$("#slide"))return;let s=slides[si];$("#slide").innerHTML='<div class="eyebrow">CHAPTER '+(si+1)+' / 6</div><h2>'+s[0]+' '+s[1]+'</h2><p>'+s[2]+'</p><ul>'+s[3].map(x=>'<li>'+x+'</li>').join("")+'</ul>';$("#bar").style.width=((si+1)/6*100)+'%';$("#counter").textContent=(si+1)+' / 6'}$("#prev")?.addEventListener("click",()=>{si=(si+5)%6;slide()});$("#next")?.addEventListener("click",()=>{si=(si+1)%6;slide()});slide();
 const challenges=[["Your classroom lights are on, but nobody is inside. What should you do?",["Leave them on","Switch them off","Open the windows"],1],["Which source is renewable?",["Coal","Diesel","Solar energy"],2],["What should you do with a reusable bottle?",["Throw it away","Reuse it","Burn it"],1],["Which action saves water?",["Fix a leaking tap","Leave taps running","Wash the road"],0],["Which is a sustainable short trip?",["Walk or cycle","Drive alone","Idle a car"],0]];
 let pool=[...roster],turn=0,done=false;
-function addWheel(host,title){const w=document.createElement("section");w.className="wheel-stage glass-panel";w.innerHTML='<div class="wheel-title">'+title+'</div><div class="wheel-pointer">▼</div><div class="wheel-shell"><div class="student-wheel" id="student-wheel"></div><div class="wheel-center">✦</div></div><p class="wheel-hint" id="wheel-hint">Spin to summon your champion</p>';host.prepend(w);const wheel=w.querySelector("#student-wheel");const colors=["#6f2525","#b58b42","#243d67","#24513c"];wheel.style.background="conic-gradient("+roster.map((s,i)=>colors[i%4]+" "+(i*100/roster.length)+"% "+((i+1)*100/roster.length)+"%").join(",")+")";return {wheel,hint:w.querySelector("#wheel-hint")}}
+function addWheel(host,title){const w=document.createElement("section");w.className="wheel-stage glass-panel";w.innerHTML='<div class="wheel-title">'+title+'</div><div class="wheel-pointer">▼</div><div class="wheel-shell"><div class="student-wheel" id="student-wheel"></div><div class="wheel-center">✦</div></div><p class="wheel-hint" id="wheel-hint">Spin to summon your champion</p>';host.prepend(w);return {wheel:w.querySelector("#student-wheel"),hint:w.querySelector("#wheel-hint")}}
+function renderMissionWheel(wheel,students){const colors=["#6f2525","#b58b42","#243d67","#24513c"];wheel.style.background=students.length?"conic-gradient("+students.map((s,i)=>colors[i%4]+" "+(i*100/students.length)+"% "+((i+1)*100/students.length)+"%").join(",")+")":"conic-gradient(#26352b 0% 100%)";addWheelLabels(wheel,students.map(s=>s.name))}
+
 if(document.body.dataset.page==="mission"){
  const stage=addWheel($("#summon").parentElement,"THE GREEN MISSION WHEEL");
  const spin=async()=>{
-  if(!pool.length)pool=[...roster];const index=Math.floor(Math.random()*pool.length),s=pool.splice(index,1)[0],c=challenges[turn++%challenges.length];
-  const angle=360*6+(360/roster.length)*(index+.5);stage.wheel.style.transform="rotate("+angle+"deg)";
+  if(!pool.length)pool=[...roster];const index=Math.floor(Math.random()*pool.length),s=pool[index],c=challenges[turn++%challenges.length];
+  renderMissionWheel(stage.wheel,pool);const angle=360*6+(360/pool.length)*(index+.5);stage.wheel.style.transition="transform 4.3s cubic-bezier(.08,.78,.12,1)";stage.wheel.style.transform="rotate("+angle+"deg)";
   $("#summon").disabled=true;stage.hint.textContent="The magic is choosing…";
-  await new Promise(r=>setTimeout(r,4300));done=false;stage.hint.textContent="✨ "+s.name+" has been summoned!";
+  await new Promise(r=>setTimeout(r,4300));pool.splice(index,1);done=false;stage.hint.textContent="✨ "+s.name+" has been summoned!";
   $("#who").innerHTML=card(s);$("#cq").textContent=c[0];$("#co").innerHTML=c[1].map((a,i)=>'<button class="option" data-i="'+i+'">'+a+'</button>').join("");$("#ca").classList.remove("hidden");$("#summon").classList.add("hidden");
   $("#co").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(done)return;done=true;let n=+b.dataset.i;$("#co").querySelectorAll("button").forEach((x,j)=>{x.disabled=true;if(j===c[2])x.classList.add("correct");if(j===n&&n!==c[2])x.classList.add("wrong")});$("#cf").textContent=n===c[2]?"Excellent! That is the greener choice.":"Good try! Think about reducing waste and saving resources.";$("#again").classList.remove("hidden")});
   $("#count").textContent=turn+" of "+roster.length+" students summoned";$("#summon").disabled=false;
@@ -77,7 +79,7 @@ function addWheelLabels(wheel,labels){
  let layer=wheel.querySelector(".wheel-label-layer");
  if(!layer){layer=document.createElement("div");layer.className="wheel-label-layer";wheel.appendChild(layer)}
  layer.innerHTML=labels.map((label,i)=>{
-  const angle=(i+.5)*(360/labels.length)-90;
+  const angle=(i+.5)*(360/labels.length);
   return '<span class="wheel-segment-label" style="transform:translate(-50%,-50%) rotate('+angle+'deg) translateY(-'+(labels.length>8?'82px':'78px')+') rotate('+(-angle)+'deg)">'+label+'</span>';
  }).join("");
 }
@@ -213,10 +215,14 @@ if(document.body.dataset.page==="quiz"){
     player.innerHTML='<button type="button" id="hogwarts-music-toggle">♫ Play theme</button><span id="hogwarts-music-status">The Great Hall soundtrack</span>';
     document.body.appendChild(player);
     const button=player.querySelector("button"),status=player.querySelector("span");
-    button.addEventListener("click",async()=>{
-     if(audio.paused){try{await audio.play();button.textContent="Ⅱ Pause theme";status.textContent="Now playing";}catch(e){status.textContent="Tap to try again";}}
-     else{audio.pause();button.textContent="♫ Play theme";status.textContent="Paused";}
-    });
+    const sync=()=>{button.textContent=audio.paused?"♫ Play theme":"Ⅱ Pause theme";status.textContent=audio.paused?"Tap anywhere to play":"Now playing"};
+    const play=async()=>{try{await audio.play();try{localStorage.setItem("hogwarts-music-enabled","yes")}catch(e){}sync()}catch(e){status.textContent="Tap anywhere to start music"}};
+    audio.addEventListener("play",sync);audio.addEventListener("pause",sync);
+    button.addEventListener("click",async()=>{if(audio.paused)await play();else{audio.pause();try{localStorage.setItem("hogwarts-music-enabled","no")}catch(e){}}});
+    let wanted=true;try{wanted=localStorage.getItem("hogwarts-music-enabled")!=="no"}catch(e){}
+    if(wanted)play();
+    const resume=()=>{if(wanted&&audio.paused)play()};
+    document.addEventListener("pointerdown",resume,{passive:true});document.addEventListener("keydown",resume);
    }
    document.documentElement.classList.add("hogwarts-media-ready");
   }catch(error){console.warn("Hogwarts media pack:",error);}
